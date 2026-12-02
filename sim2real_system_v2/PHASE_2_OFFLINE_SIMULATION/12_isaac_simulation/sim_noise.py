@@ -124,8 +124,10 @@ def run_all_draws(sets, plan, args, out_dir, log):
         set_dir = out_dir / f"sim_{set_name}"
         for launch_number in range(1, args.launches + 1):
             run_launch(theta, combine_mode, plan, set_dir / f"launch_{launch_number:02d}", 1, None, log)
-        if args.in_launch > 1:
-            run_launch(theta, combine_mode, plan, set_dir / "inlaunch", args.in_launch, args.shuffle_seed, log)
+        if args.in_launch > 1:                         # blocks: a crash late on loses one block only
+            for block in range(1, args.in_launch_blocks + 1):
+                block_dir = set_dir / ("inlaunch" if args.in_launch_blocks == 1 else f"inlaunch_{block:02d}")
+                run_launch(theta, combine_mode, plan, block_dir, args.in_launch, args.shuffle_seed + block - 1, log)
 
 
 # ───────────────────────────── features per draw ─────────────────────────────
@@ -138,12 +140,12 @@ def load_draws(set_dir, plan):
             launch_draws.append({test: F.extract(*F.load_csv(str(launch_dir / f"{test}.csv")), plan[test])
                                  for test in plan})
     in_launch_draws = []
-    in_launch_dir = set_dir / "inlaunch"
-    repeat_number = 1
-    while all((in_launch_dir / f"{test}_r{repeat_number:02d}.csv").exists() for test in plan):
-        in_launch_draws.append({test: F.extract(*F.load_csv(str(in_launch_dir / f"{test}_r{repeat_number:02d}.csv")),
-                                                plan[test]) for test in plan})
-        repeat_number += 1
+    for in_launch_dir in sorted(set_dir.glob("inlaunch*")):          # inlaunch/ or inlaunch_NN/ blocks
+        repeat_number = 1
+        while all((in_launch_dir / f"{test}_r{repeat_number:02d}.csv").exists() for test in plan):
+            in_launch_draws.append({test: F.extract(*F.load_csv(str(in_launch_dir / f"{test}_r{repeat_number:02d}.csv")),
+                                                    plan[test]) for test in plan})
+            repeat_number += 1
     return launch_draws, in_launch_draws
 
 
@@ -503,6 +505,8 @@ def main():
     parser.add_argument("--tests", default=",".join(ALL_TESTS))
     parser.add_argument("--launches", type=int, default=10, help="separate Isaac launches per set")
     parser.add_argument("--in-launch", type=int, default=10, help="battery repeats inside one launch (0/1 = skip)")
+    parser.add_argument("--in-launch-blocks", type=int, default=1,
+                        help="that many launches of --in-launch repeats each (e.g. 4 x 5 = 20 draws)")
     parser.add_argument("--shuffle-seed", type=int, default=0, help="test-order shuffle for in-launch blocks")
     parser.add_argument("--real-from", nargs="+", help="recorded real trial folder(s) (<dataset>/fit, "
                                                     "<dataset>/holdout, <iter>/real); repeats are pooled")

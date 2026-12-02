@@ -67,6 +67,17 @@ FENCE_INSET_M = 0.05
 STOP_DECEL = 3.0         # m/s^2, real stopping deceleration (T5 coast ~6 mm from 0.2 m/s) for
                          # the stopping allowance after each move
 RAMP_PIECE_S = 0.1       # ramped commands are sent as 0.1 s pieces (the smoother runs at 20 Hz)
+# The command envelope = every value the rover's own software can send to /cmd_vel, from
+# the fresh Waveshare source ugv_ws-ros2-humble-develop (command handling identical in the
+# desktop ugv_ws and the rover overlay; where the desktop params differ - teb.yaml's 0.8
+# rad/s rotation shim - the fresh default is used):
+MAX_LINEAR = 1.0         # ugv_tools/keyboard_ctrl.py linear_speed_limit (joy_ctrl 0.5, Nav2 0.26)
+MAX_ANGULAR = 1.8        # ugv_nav/param/*.yaml rotate_to_heading_angular_vel (keyboard / joy 1.0)
+MAX_ARC = (1.0, 1.0)     # keyboard_ctrl arc keys at both limits (joy_ctrl: 0.5 m/s with 1.0 rad/s)
+MIN_SPIN = 0.05          # ugv_nav/param/*_teb.yaml spin min_rotational_vel; ugv_driver.py raises
+                         #   in-place |w| < 0.2 to 0.2 (applied on both rovers)
+SMOOTHER_ACCEL = (2.5, 3.2)   # ugv_nav/param velocity_smoother max_accel [m/s^2, rad/s^2]
+GENTLE_ACCEL = (0.4, 1.0)     # the smoother limits used on this project's Nav2 runs (params/teb.yaml)
 # Alignment marker: the recorder times a trial by matching the first motion seen by the
 # camera to the first commanded move (build_targets.aligned_offset), so the first move
 # must move the rover on every surface - a crawl (K09) or a 0.25 s pulse (K08) may not.
@@ -132,42 +143,51 @@ def ramp_profile(linear, angular, linear_accel, angular_accel, hold_s, group, di
 def build_battery():
     battery = {}
 
-    # K01: forward/back speed sweep up to the highest speed the 1 m grid allows.
-    # Step length shrinks with speed (<= 0.40 m out) so every step returns.
+    # K01: forward/back speed sweep up to MAX_LINEAR. Each step drives out at most 0.40 m,
+    # less at high speed so out + back + both stopping distances fit the 0.70 m of room;
+    # above ~0.7 m/s the step is a burst that may not reach a steady speed (the same burst
+    # is driven by both rovers, so it still compares).
     steps = opening()
-    for speed in (0.10, 0.20, 0.26, 0.35, 0.45, 0.60, 0.70):
-        duration = min(2.5, max(0.55, 0.40 / speed))
+    for speed in (0.10, 0.20, 0.26, 0.35, 0.45, 0.60, 0.70, 0.85, MAX_LINEAR):
+        out_distance = min(0.40, 0.68 - speed * speed / STOP_DECEL)
+        duration = min(2.5, max(0.30, out_distance / speed))
         steps += out_and_back(speed, 0.0, duration, "translation", f"tr{speed:.2f}")
     battery["K01_translation_sweep"] = (
-        "Pure translation, forward and back, 0.10-0.70 m/s. Measures: speed gain and "
-        "saturation (achieved vs commanded), forward/back asymmetry, straight-line heading "
-        "drift, rise from rest and stopping at every speed.", 90, steps)
+        f"Pure translation, forward and back, 0.10-{MAX_LINEAR:.2f} m/s (keyboard_ctrl limit). Measures: "
+        "speed gain and saturation (achieved vs commanded), forward/back asymmetry, straight-line "
+        "heading drift, rise from rest and stopping at every speed.", 90, steps)
 
-    # K02: in-place rotation sweep up to beyond the real turn-rate saturation (1.6 rad/s
-    # commanded -> ~0.7 achieved on concrete).
+    # K02: in-place rotation from MIN_SPIN (below ugv_driver's 0.2 rad/s floor, which both
+    # rovers apply) to MAX_ANGULAR (the Nav2 rotation shim default).
     steps = opening()
-    for rate in (0.20, 0.40, 0.60, 0.80, 1.00, 1.30, 1.60):
-        steps += out_and_back(0.0, rate, 2.0, "rotation", f"rot{rate:.2f}")
+    for rate in (MIN_SPIN, 0.10, 0.20, 0.40, 0.60, 0.80, 1.00, 1.30, MAX_ANGULAR):
+        steps += out_and_back(0.0, rate, 1.5 if rate < 0.2 else 2.0, "rotation", f"rot{rate:.2f}")
     battery["K02_rotation_sweep"] = (
-        "Pure rotation in place, left and right, 0.20-1.60 rad/s. Measures: yaw gain and "
-        "saturation, left/right asymmetry, spin-up and spin stop, centre drift (scrub walk), "
-        "stick-slip.", 90, steps)
+        f"Pure rotation in place, left and right, {MIN_SPIN:.2f}-{MAX_ANGULAR:.1f} rad/s (Nav2 spin minimum to "
+        "the rotation shim default; < 0.2 is raised to 0.2 by ugv_driver on both rovers). Measures: yaw "
+        "gain and saturation, deadband, left/right asymmetry, spin-up and stop, scrub walk, stick-slip.",
+        90, steps)
 
     # K03-K05: arcs - a curvature sweep at three speeds; curvature k = w / v in 1/m.
-    for test_name, speed, curvatures, duration in (
-            ("K03_arc_sweep_slow", 0.12, (0.5, 1.5, 3.0, 5.0), 2.0),
-            ("K04_arc_sweep_mid", 0.26, (0.2, 0.5, 1.0, 2.0), 1.5),
-            ("K05_arc_sweep_fast", 0.50, (1.0, 2.0), 0.8)):
+    # K05 reaches the arc corners of the envelope: joy_ctrl (0.5 m/s with 1.0 rad/s) and
+    # keyboard_ctrl at both limits (MAX_ARC, a short burst on the 1 m grid).
+    for test_name, speed_blocks in (
+            ("K03_arc_sweep_slow", [(0.12, (0.5, 1.5, 3.0, 5.0), 2.0)]),
+            ("K04_arc_sweep_mid", [(0.26, (0.2, 0.5, 1.0, 2.0), 1.5)]),
+            ("K05_arc_sweep_fast", [(0.50, (1.0, 2.0), 0.8),
+                                    (MAX_ARC[0], (0.5, MAX_ARC[1] / MAX_ARC[0]), 0.35)])):
         steps = opening()
-        for curvature in curvatures:
-            for turn_sign in (+1, -1):                  # left arc, then right arc
-                group = f"arc{speed:.2f}k{turn_sign * curvature:+.1f}"
-                steps += out_and_back(speed, turn_sign * curvature * speed, duration, "arc", group)
-        radii = ", ".join(f"{1 / curvature:.2g}" for curvature in curvatures)
+        for speed, curvatures, duration in speed_blocks:
+            for curvature in curvatures:
+                for turn_sign in (+1, -1):              # left arc, then right arc
+                    group = f"arc{speed:.2f}k{turn_sign * curvature:+.1f}"
+                    steps += out_and_back(speed, turn_sign * curvature * speed, duration, "arc", group)
+        described = "; ".join(f"{speed:.2f} m/s at turn radius " + ", ".join(f"{1 / curvature:.2g}" for curvature in curvatures)
+                              + " m" for speed, curvatures, _ in speed_blocks)
         battery[test_name] = (
-            f"Arcs at {speed:.2f} m/s, turn radius {radii} m, left and right, each driven out and "
-            "retraced backward. Measures: yaw and speed gain vs curvature, the turning-centre (ICR) "
-            "positions, sideways slip, left/right asymmetry.", 90, steps)
+            f"Arcs: {described}; left and right, each driven out and retraced backward. Measures: yaw and "
+            "speed gain vs curvature, the turning-centre (ICR) positions, sideways slip, left/right "
+            "asymmetry.", 90, steps)
 
     # K06: direct transitions between moving states (no rest in between), as short chains
     # that each drive out and come straight back (reverse), so the rover stays mid-grid.
@@ -190,26 +210,31 @@ def build_battery():
         "left to right, forward to reverse, spin left to right. Measures: transient lag and "
         "overshoot between two non-zero commands, reversal deceleration.", 90, steps)
 
-    # K07: ramped commands (velocity-smoother style) - linear, angular, then combined.
+    # K07: ramped commands (velocity-smoother style) at the smoother's default limits
+    # (SMOOTHER_ACCEL) and at the gentle limits used on this project (GENTLE_ACCEL):
+    # linear, angular and combined.
     steps = opening()
-    for direction in (+1, -1):
-        steps += ramp_profile(direction * 0.26, 0.0, 0.4, 0.0, 0.8, "ramp_lin", direction)
-        steps.append(step(0, 0, IDLE_GAP_S))
-    for direction in (+1, -1):
-        steps += ramp_profile(0.0, direction * 1.0, 0.0, 1.0, 0.8, "ramp_yaw", direction)
-        steps.append(step(0, 0, IDLE_GAP_S))
-    for direction in (+1, -1):
-        steps += ramp_profile(direction * 0.20, direction * 0.4, 0.4, 1.0, 0.8, "ramp_arc", direction)
-        steps.append(step(0, 0, IDLE_GAP_S))
+    for rate_name, (linear_accel, angular_accel) in (("fast", SMOOTHER_ACCEL), ("slow", GENTLE_ACCEL)):
+        for direction in (+1, -1):
+            steps += ramp_profile(direction * 0.26, 0.0, linear_accel, 0.0, 0.8, f"ramp_lin_{rate_name}", direction)
+            steps.append(step(0, 0, IDLE_GAP_S))
+        for direction in (+1, -1):
+            steps += ramp_profile(0.0, direction * 1.0, 0.0, angular_accel, 0.8, f"ramp_yaw_{rate_name}", direction)
+            steps.append(step(0, 0, IDLE_GAP_S))
+        for direction in (+1, -1):
+            steps += ramp_profile(direction * 0.20, direction * 0.4, linear_accel, angular_accel, 0.8,
+                                  f"ramp_arc_{rate_name}", direction)
+            steps.append(step(0, 0, IDLE_GAP_S))
     battery["K07_acceleration_ramps"] = (
-        "Commands ramped at 0.4 m/s^2 and 1.0 rad/s^2 (0.1 s pieces) up to a hold and back to "
-        "zero: linear, angular and combined. Measures: tracking lag of a ramped command, "
-        "acceleration limits, response without step shocks.", 90, steps)
+        f"Commands ramped up to a hold and back to zero (0.1 s pieces) at the Nav2 velocity-smoother "
+        f"default {SMOOTHER_ACCEL[0]} m/s^2 / {SMOOTHER_ACCEL[1]} rad/s^2 and at the gentle "
+        f"{GENTLE_ACCEL[0]} / {GENTLE_ACCEL[1]}: linear, angular and combined. Measures: tracking lag of a "
+        "ramped command, acceleration limits, response without step shocks.", 90, steps)
 
     # K08: short pulses - how far a brief command actually moves the rover.
     steps = opening()
-    for rate in (0.5, 0.8):
-        for duration in (0.25, 0.5, 1.0):
+    for rate, durations in ((0.5, (0.25, 0.5, 1.0)), (0.8, (0.25, 0.5, 1.0)), (MAX_ANGULAR, (0.25, 0.5))):
+        for duration in durations:
             group = f"pulse_rot{rate:.1f}x{duration:.2f}"
             steps += out_and_back(0.0, rate, duration, "pulse", group, rest_s=1.0)
     for speed in (0.2,):
@@ -217,7 +242,7 @@ def build_battery():
             group = f"pulse_tr{speed:.1f}x{duration:.2f}"
             steps += out_and_back(speed, 0.0, duration, "pulse", group, rest_s=1.0)
     battery["K08_short_pulses"] = (
-        "Short rotation pulses (0.5 and 0.8 rad/s for 0.25/0.5/1.0 s) and translation pulses "
+        f"Short rotation pulses (0.5 and 0.8 rad/s for 0.25/0.5/1.0 s, {MAX_ANGULAR} rad/s for 0.25/0.5 s) and translation pulses "
         "(0.2 m/s for 0.25/0.5 s), both directions. Measures: start-of-motion delay, "
         "breakaway (static friction), angle/distance per pulse, overrun after the pulse.", 90, steps)
 

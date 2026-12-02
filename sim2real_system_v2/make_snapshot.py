@@ -81,11 +81,12 @@ MANIFEST = {
         f"{EXAMPLE}/fit/R5_nav_pattern/rep1_card.png", f"{EXAMPLE}/fit/R5_nav_pattern/paths.png",
         f"{EXAMPLE}/fit/T6_spin_sweep/rep1_card.png"],
     # ---------------- phase 2: offline simulation (unchanged from v1) ----------------
-    f"{P2}": [f"{SC}/docs/IMPROVEMENT_PLAN.md"],
+    f"{P2}": [f"{SC}/docs/IMPROVEMENT_PLAN.md", f"{SC}/docs/PHASE2_PLAN.md"],
     f"{P2}/10_measurement_features_and_error": [
         f"{SC}/optimize/features.py", f"{SC}/optimize/build_targets.py",
         f"{SC}/trials/compare_paths.py", f"{SC}/optimize/path_errors.py", f"{SC}/optimize/response_map.py",
-        f"{SC}/optimize/dist_score.py", f"{SC}/optimize/kinematics.py"],
+        f"{SC}/optimize/dist_score.py", f"{SC}/optimize/kinematics.py", f"{SC}/real_trials/intake.py",
+        f"{SC}/optimize/kinematic_report.py"],
     f"{P2}/11_physics_model_and_optimizer": [
         f"{UC}/calibration/calib_params.py", f"{UC}/calibration/apply_sim_calibration.py",
         f"{SC}/optimize/calibrate.py", f"{SC}/optimize/forward_model.py", f"{SC}/loop/staged_physics.sh",
@@ -109,7 +110,7 @@ MANIFEST = {
         f"{SC}/calib/test_grid_target.py", f"{SC}/calib/test_sticker_tracker.py",
         f"{RT}/test_real_trials.py", f"{SC}/loop/tests/test_dist_scoring.py",
         f"{SC}/loop/tests/test_sim_noise.py", f"{SC}/capture/test_clean_capture.py",
-        f"{SC}/optimize/test_kinematics.py", f"{RT}/test_sufficiency.py"],
+        f"{SC}/optimize/test_kinematics.py", f"{RT}/test_sufficiency.py", f"{RT}/test_intake.py"],
 }
 
 

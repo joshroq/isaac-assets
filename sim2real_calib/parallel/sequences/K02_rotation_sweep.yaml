@@ -1,11 +1,19 @@
 name: K02_rotation_sweep
-# Pure rotation in place, left and right, 0.20-1.60 rad/s. Measures: yaw gain and saturation, left/right asymmetry, spin-up and spin stop, centre drift (scrub walk), stick-slip.
-# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 33 steps, 42.7 s. Start pose {'x': 0.5, 'y': 0.5, 'yaw': 90}.
+# Pure rotation in place, left and right, 0.05-1.8 rad/s (Nav2 spin minimum to the rotation shim default; < 0.2 is raised to 0.2 by ugv_driver on both rovers). Measures: yaw gain and saturation, deadband, left/right asymmetry, spin-up and stop, scrub walk, stick-slip.
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 41 steps, 51.9 s. Start pose {'x': 0.5, 'y': 0.5, 'yaw': 90}.
 steps:
   - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
   - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
   - {linear: 0.0, angular: 0.0, duration: 0.5, regime: idle}
   - {linear: 0.0, angular: -0.8, duration: 0.6, regime: marker, group: marker, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.0, angular: 0.05, duration: 1.5, regime: rotation, group: rot0.05, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.0, angular: -0.05, duration: 1.5, regime: rotation, group: rot0.05, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.0, angular: 0.1, duration: 1.5, regime: rotation, group: rot0.10, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.0, angular: -0.1, duration: 1.5, regime: rotation, group: rot0.10, direction: -1}
   - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
   - {linear: 0.0, angular: 0.2, duration: 2.0, regime: rotation, group: rot0.20, direction: 1}
   - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
@@ -31,7 +39,7 @@ steps:
   - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
   - {linear: -0.0, angular: -1.3, duration: 2.0, regime: rotation, group: rot1.30, direction: -1}
   - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
-  - {linear: 0.0, angular: 1.6, duration: 2.0, regime: rotation, group: rot1.60, direction: 1}
+  - {linear: 0.0, angular: 1.8, duration: 2.0, regime: rotation, group: rot1.80, direction: 1}
   - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
-  - {linear: -0.0, angular: -1.6, duration: 2.0, regime: rotation, group: rot1.60, direction: -1}
+  - {linear: -0.0, angular: -1.8, duration: 2.0, regime: rotation, group: rot1.80, direction: -1}
   - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}

@@ -86,6 +86,24 @@ def _stop_isaac(proc):
         pass
 
 
+# The real rover's command path (ugv_ws ugv_bringup/ugv_driver.py, identical in the fresh
+# Waveshare source ugv_ws-ros2-humble-develop and the rover overlay): an in-place turn
+# (linear exactly 0) slower than 0.2 rad/s is raised to +-0.2 before it reaches the base.
+# The sim applies the same rule to the commands it is given, so both rovers receive the
+# same effective command (a command-path rule, not a change to the sim's motion).
+# SIM_UGV_DRIVER_RULE=0 sends commands unchanged.
+UGV_DRIVER_MIN_SPIN = 0.2
+
+
+def ugv_driver_command(linear, angular):
+    if os.environ.get("SIM_UGV_DRIVER_RULE", "1") != "0" and linear == 0:
+        if 0 < angular < UGV_DRIVER_MIN_SPIN:
+            angular = UGV_DRIVER_MIN_SPIN
+        elif -UGV_DRIVER_MIN_SPIN < angular < 0:
+            angular = -UGV_DRIVER_MIN_SPIN
+    return linear, angular
+
+
 # Drive the running Isaac sim over ROS 2 and record its odometry: publish zero
 # /cmd_vel until odometry advances and the drive graph subscribes, then hold each step's
 # command for its duration in SIM time (odometry stamps), recording (t, x, y, yaw) with
@@ -149,8 +167,7 @@ def _record_ros_trial(proc, steps, out_csv, odom_topic, deadline):
         for step in steps:
             boundary += step["duration"]
             command = Twist()
-            command.linear.x = step["linear"]
-            command.angular.z = step["angular"]
+            command.linear.x, command.angular.z = ugv_driver_command(step["linear"], step["angular"])
             cmd_vel_pub.publish(command)
             while state["sample"][0] - start_stamp < boundary:
                 check_alive()

@@ -81,6 +81,13 @@ MAX_CAMERA_GAP_S = 0.5      # the feed runs at ~30 Hz (max gap 0.18 s on 2026-11
 # trial; a separate in-trial guard stops the rover if the loaded voltage nears brownout.
 DEFAULT_REST_MIN_V = 10.6   # loop_config battery_rest_min_v
 DEFAULT_SAG_ABORT_V = 10.25 # loop_config battery_sag_abort_v (the pack browned out at 10.17 V)
+# High-current tests (a step of HIGH_LOAD_SPEED or faster: the 1.0 m/s bursts) only run on a
+# fresh pack. On light_carpet 2026-12-02 the K01 1.0 m/s burst sagged the pack from 11.19 V
+# (resting) to 9.94 V and ended the session; at 11.51 V the same burst only reached 11.26 V.
+# Below DEFAULT_HIGH_LOAD_MIN_V (loop_config battery_high_load_min_v) such trials are deferred
+# to the next charge and the session goes on with the others.
+HIGH_LOAD_SPEED = 0.8
+DEFAULT_HIGH_LOAD_MIN_V = 11.4
 SESSION = {"t0": time.time(), "trial_count": 0}   # session start + trials recorded this run
 LOST_WAIT_S = 900.0         # how long to wait for the rover to be put back in view
 MAKEUP_PASSES = 1           # extra passes over a set's failed / missed trials before moving on
@@ -441,6 +448,11 @@ def wait_for_rover_in_view(cam, rover, cfg, view, log):
     return False
 
 
+# Does a test drive a high-current step (|linear| >= HIGH_LOAD_SPEED)?
+def is_high_load(steps):
+    return any(abs(float(entry.get("linear", 0.0))) >= HIGH_LOAD_SPEED for entry in steps)
+
+
 # One trial with up to `retries` extra attempts. A rover the camera cannot see is waited
 # for (wait_for_rover_in_view) without spending an attempt - before, a rover parked at the
 # grid edge burned every attempt of two trials in a row (light_carpet 2026-12-01).
@@ -626,7 +638,10 @@ def main():
 
         # ---- the battery ----
         # every set: one pass in the planned order, then MAKEUP_PASSES passes over the trials
-        # that failed or were skipped, before the next set starts
+        # that failed or were skipped, before the next set starts; high-current trials wait
+        # for a fresh pack (is_high_load)
+        high_load_min_v = float(config.get("battery_high_load_min_v", DEFAULT_HIGH_LOAD_MIN_V))
+        deferred = set()
         for set_index, set_name in enumerate(sets):
             set_order = trial_order(list(plan), repeats, order, order_seed + set_index)
             for pass_number in range(1 + MAKEUP_PASSES):
@@ -642,6 +657,15 @@ def main():
                             view.mark_recorded(set_name, test, rep)
                             show_recorded(view, session_dir, manifest, plan, set_name, test, rep)
                         continue
+                    rest_v = getattr(rover, "last_rest_v", None)
+                    if is_high_load(plan[test]) and rest_v is not None and rest_v < high_load_min_v:
+                        if (set_name, test, rep) not in deferred:
+                            log(f"[real] {set_name}/{test} rep {rep} deferred: high-current test, pack at "
+                                f"{rest_v:.2f} V resting (< {high_load_min_v} V) - recorded after the next charge")
+                        deferred.add((set_name, test, rep))
+                        view.mark(set_name, test, rep, "skip")
+                        continue
+                    deferred.discard((set_name, test, rep))
                     track = record_with_retries((cam, rover, tracker), config, session_dir, rig_name, set_name,
                                                 test, rep, plan[test], view, renders, log, args.retries,
                                                 resume_hint)
@@ -658,9 +682,14 @@ def main():
         rover.close(stop_bringup=not args.keep_bringup)
         rover = None
         log("[real] " + "#" * 60)
-        log("[real] REAL ROVER DONE - every trial recorded; it is safe to power the rover off")
+        if deferred:
+            log(f"[real] ROVER DONE FOR THIS CHARGE - {len(deferred)} high-current trial(s) wait for a fresh "
+                "pack; charge it and run `record` again. It is safe to power the rover off")
+            view.status("ROVER DONE FOR THIS CHARGE - charge it, then run record again")
+        else:
+            log("[real] REAL ROVER DONE - every trial recorded; it is safe to power the rover off")
+            view.status("REAL ROVER DONE - safe to power it off; finishing the dataset")
         log("[real] " + "#" * 60)
-        view.status("REAL ROVER DONE - safe to power it off; finishing the dataset")
     except KeyboardInterrupt:
         log("[record] interrupted - stopping the rover")
         exit_code = 130

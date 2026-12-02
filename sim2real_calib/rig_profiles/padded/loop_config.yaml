@@ -52,11 +52,11 @@ start_poses:
   R4_arcs_fast:   {x: 0.50, y: 0.55, yaw: 90}
   R5_nav_pattern: {x: 0.80, y: 0.45, yaw: 90}    # opening left spin swings it to x ~0.07
   # kinematic battery (parallel/kinematic_battery.py --update-config): each path centred on the grid, >= 15 cm inside its edges
-  K01_translation_sweep:       {x: 0.50, y: 0.30, yaw: 90}
+  K01_translation_sweep:       {x: 0.50, y: 0.32, yaw: 90}
   K02_rotation_sweep:          {x: 0.50, y: 0.50, yaw: 90}
   K03_arc_sweep_slow:          {x: 0.50, y: 0.38, yaw: 90}
   K04_arc_sweep_mid:           {x: 0.50, y: 0.31, yaw: 90}
-  K05_arc_sweep_fast:          {x: 0.50, y: 0.31, yaw: 90}
+  K05_arc_sweep_fast:          {x: 0.50, y: 0.34, yaw: 90}
   K06_direction_transitions:   {x: 0.50, y: 0.34, yaw: 90}
   K07_acceleration_ramps:      {x: 0.53, y: 0.32, yaw: 90}
   K08_short_pulses:            {x: 0.50, y: 0.45, yaw: 90}

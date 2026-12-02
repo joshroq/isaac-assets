@@ -51,11 +51,11 @@ start_poses:
   R4_arcs_fast:   {x: 0.50, y: 0.55, yaw: 90}
   R5_nav_pattern: {x: 0.80, y: 0.45, yaw: 90}    # opening left spin swings it to x ~0.07
   # kinematic battery (parallel/kinematic_battery.py --update-config): each path centred on the grid, >= 15 cm inside its edges
-  K01_translation_sweep:       {x: 0.50, y: 0.30, yaw: 90}
+  K01_translation_sweep:       {x: 0.50, y: 0.32, yaw: 90}
   K02_rotation_sweep:          {x: 0.50, y: 0.50, yaw: 90}
   K03_arc_sweep_slow:          {x: 0.50, y: 0.38, yaw: 90}
   K04_arc_sweep_mid:           {x: 0.50, y: 0.31, yaw: 90}
-  K05_arc_sweep_fast:          {x: 0.50, y: 0.31, yaw: 90}
+  K05_arc_sweep_fast:          {x: 0.50, y: 0.34, yaw: 90}
   K06_direction_transitions:   {x: 0.50, y: 0.34, yaw: 90}
   K07_acceleration_ramps:      {x: 0.53, y: 0.32, yaw: 90}
   K08_short_pulses:            {x: 0.50, y: 0.45, yaw: 90}
@@ -114,14 +114,14 @@ scoring:
 # heavy wheel slip of in-place spins on carpet); odom_source wheel | rf2o.
 fusion:
   enabled: true
-  cam_latency_s: 0.57      # measure with: loop/selfcheck.py --motion
+  cam_latency_s: 0.61      # measure with: loop/selfcheck.py --motion
   gain: 0.3                # how fast camera fixes pull the fused pose
   yaw_source: gyro
   # MEASURED 2026-10-20: rf2o translation is unusable on this rover (1.4 cm reported for a
   # 10.7 cm move - the LD19 sees the rover's own mast at 3-4 cm, which never moves), so
   # translation comes from wheel odometry, which over-reads ~12% on this carpet.
   odom_source: wheel
-  odom_scale: 0.95         # 2026-12-01 measure_odom_scale: fwd 0.948/0.951, back 0.957/0.947
+  odom_scale: 0.98         # 2026-12-02 measure_odom_scale: fwd 0.975/0.986, back 0.993/0.955
 
 # Lidar obstacle stop in the rover agent: translation toward anything closer than
 # this to the moving face is blocked (and a running trial is aborted). 0 = off.

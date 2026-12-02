@@ -105,8 +105,8 @@ def test_delay_rise_and_stop_follow_the_dynamics():
 def test_ramp_lag_measures_the_command_delay():
     steps = load("K07_acceleration_ramps")
     result = K.descriptors(*synthetic_track(steps, delay=0.25, tau=0.03), steps)
-    assert abs(result["k_ramplag@ramp_lin"] - 0.28) < 0.06
-    assert abs(result["k_ramplag@ramp_yaw"] - 0.28) < 0.06
+    assert abs(result["k_ramplag@ramp_lin_slow"] - 0.28) < 0.06
+    assert abs(result["k_ramplag@ramp_yaw_slow"] - 0.28) < 0.06
 
 
 def test_pulses_and_transitions():

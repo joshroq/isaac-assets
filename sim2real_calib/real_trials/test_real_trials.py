@@ -235,3 +235,9 @@ def test_lost_rover_is_waited_for_without_spending_attempts(monkeypatch):
     result = RB.record_with_retries((Camera(), Rover(), None), config, None, "rig", "fit", "K02", 1, [],
                                     View(), None, lambda *a: None, retries=0, resume_hint="resume")
     assert result == "track" and len(calls) == 2           # retries=0: the lost-camera retry was free
+
+
+def test_high_load_tests_are_the_fast_bursts():
+    sequences = {name: D.load_steps(D.SEQ_DIR / f"{name}.yaml") for name in D.resolve_tests("full")}
+    high_load = sorted(name for name, steps in sequences.items() if RB.is_high_load(steps))
+    assert high_load == ["K01_translation_sweep", "K05_arc_sweep_fast"]

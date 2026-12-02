@@ -1,5 +1,5 @@
 name: K03_arc_sweep_slow
-# Arcs at 0.12 m/s, turn radius 2, 0.67, 0.33, 0.2 m, left and right, each driven out and retraced backward. Measures: yaw and speed gain vs curvature, the turning-centre (ICR) positions, sideways slip, left/right asymmetry.
+# Arcs: 0.12 m/s at turn radius 2, 0.67, 0.33, 0.2 m; left and right, each driven out and retraced backward. Measures: yaw and speed gain vs curvature, the turning-centre (ICR) positions, sideways slip, left/right asymmetry.
 # Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 37 steps, 48.3 s. Start pose {'x': 0.5, 'y': 0.38, 'yaw': 90}.
 steps:
   - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}

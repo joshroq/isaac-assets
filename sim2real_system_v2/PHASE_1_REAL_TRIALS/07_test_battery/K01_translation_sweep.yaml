@@ -1,6 +1,6 @@
 name: K01_translation_sweep
-# Pure translation, forward and back, 0.10-0.70 m/s. Measures: speed gain and saturation (achieved vs commanded), forward/back asymmetry, straight-line heading drift, rise from rest and stopping at every speed.
-# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 33 steps, 33.3 s. Start pose {'x': 0.5, 'y': 0.3, 'yaw': 90}.
+# Pure translation, forward and back, 0.10-1.00 m/s (keyboard_ctrl limit). Measures: speed gain and saturation (achieved vs commanded), forward/back asymmetry, straight-line heading drift, rise from rest and stopping at every speed.
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 41 steps, 38.2 s. Start pose {'x': 0.5, 'y': 0.32, 'yaw': 90}.
 steps:
   - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
   - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
@@ -41,5 +41,16 @@ steps:
   - {linear: 0.7, angular: 0.0, duration: 0.571, regime: translation, group: tr0.70, direction: 1}
   - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
   - {linear: -0.7, angular: -0.0, duration: 0.571, regime: translation, group: tr0.70,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.85, angular: 0.0, duration: 0.471, regime: translation, group: tr0.85,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.85, angular: -0.0, duration: 0.471, regime: translation, group: tr0.85,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 1.0, angular: 0.0, duration: 0.347, regime: translation, group: tr1.00, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -1.0, angular: -0.0, duration: 0.347, regime: translation, group: tr1.00,
   direction: -1}
   - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}

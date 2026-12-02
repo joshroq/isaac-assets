@@ -23,7 +23,7 @@ datasets (draws at fixed parameters) go in `sim2real_calib/sim_runs/`, next to `
 | Kinematic descriptors + ICR fit (B1-B3 extractor) | **done** 2026-12-01 | `optimize/kinematics.py` (Savitzky-Golay velocities; gains, asymmetries, delay/rise/stop, transition/ramp lag, pulse ratio, Mandow ICR fit); called from `features.extract`; tests `optimize/test_kinematics.py`. Sim/real reference point verified identical (base_footprint = middle-hub midpoint) |
 | Recorder capture (A7 + sensors) | **done** 2026-12-01, hardware untested | rover_agent emits imu / wheels (/odom/odom_raw) / volt lines; rover_link logs them + step times; record_battery saves rep<N>_{imu,wheels,gyro,volt}.csv, wheel odom vx/wz, battery rest/min/mean/end, resting-voltage floor 10.6, in-trial sag abort 10.25, shuffled round order, 5 repeats default. Fake-rover rehearsal passed |
 | Real-trial sufficiency proof | **done** 2026-12-01 | `real_trials/sufficiency.py` (+ `test_sufficiency.py`): 1 precision, 2 saturation, 3 bootstrap decision stability (with `--sim`), 4 session effect (ICC, n_eff), 5 fit/holdout equivalence, 6 battery/drift covariates; pre-registered criteria + stopping rule. Concrete pilot (n=6): fails 1/2/5, session effect 73 % pass |
-| Optimiser on kinematic descriptors (B5/B6, staged kinematic fit, warm start) | next | after the light_carpet K dataset exists |
+| Optimiser on kinematic descriptors (B5/B6, staged kinematic fit, warm start) | next - see **`docs/PHASE2_PLAN.md`** (P2-0 … P2-9, revised 2026-12-01) | after the light_carpet K dataset exists |
 | tests | done | `loop/tests/test_dist_scoring.py`, `loop/tests/test_sim_noise.py` (run these by name; `test_link_dropout_real.py` in the same folder contacts the rover) |
 
 ---

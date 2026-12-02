@@ -104,6 +104,10 @@ no test always runs at the same point of the discharge; the seed is in `dataset.
   still missing when the session ends is listed; `run_real.py --surface <s> record` records
   only the missing trials. A dataset recorded with different command sequences is never
   resumed - a new one is started.
+* **High-current tests wait for a fresh pack.** Tests with a >= 0.8 m/s step (K01, K05: the
+  1.0 m/s bursts) only run while the resting voltage is >= 11.4 V (`battery_high_load_min_v`);
+  below that they are deferred to the next charge and the session records the rest (on
+  2026-12-02 one 1.0 m/s burst at 11.19 V sagged the failing pack to 9.94 V).
 * **No video rendering during the session** (it kept the rover waiting). Afterwards, without
   the rover: `python3 real_trials/trial_video.py real_runs/<dataset>`; `--render` restores
   the old behaviour.
