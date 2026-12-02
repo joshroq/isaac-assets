@@ -178,18 +178,17 @@ class CameraGuard:
         return result
 
 
-# One clean frame from the overhead stream (waits 1 s for a keyframe).
+# One clean frame from the overhead stream: the per-pixel median of a short burst
+# (stream.capture_clean), so a smeared H.264 frame cannot become the reference or fake a
+# camera move.
 def grab_frame(timeout=20.0):
     sys.path.insert(0, str(SC / "capture"))
-    from stream import LatestFrame, STREAM_URL
-    camera_stream = LatestFrame(STREAM_URL)
-    try:
-        if camera_stream.wait_first(timeout) is None:
-            raise RuntimeError("no camera frame (stream down / UDP 5000 busy)")
-        time.sleep(1.0)              # let the decoder reach a clean keyframe
-        return camera_stream.read()[0].copy()
-    finally:
-        camera_stream.release()
+    from stream import capture_clean
+    capture = capture_clean()
+    if capture is None:
+        raise RuntimeError("no camera frame (stream down / UDP 5000 busy)")
+    print(f"[camera_guard] {capture.describe()}")
+    return capture.frame
 
 
 # Store the current frame + the current grid mapping as the new reference.

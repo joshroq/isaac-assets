@@ -1,0 +1,49 @@
+name: K09_low_speed_deadband
+# Crawl speeds 0.02-0.08 m/s and 0.20 m/s with turn rates of only +/-0.03 and 0.06 rad/s. Measures: motion deadband (smallest command that moves the rover), turning deadband while driving (does a small heading correction turn at all).
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 37 steps, 44.3 s. Start pose {'x': 0.5, 'y': 0.35, 'yaw': 90}.
+steps:
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.5, regime: idle}
+  - {linear: 0.0, angular: -0.8, duration: 0.6, regime: marker, group: marker, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.02, angular: 0.0, duration: 2.0, regime: crawl, group: crawl0.02, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.02, angular: -0.0, duration: 2.0, regime: crawl, group: crawl0.02, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.04, angular: 0.0, duration: 2.0, regime: crawl, group: crawl0.04, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.04, angular: -0.0, duration: 2.0, regime: crawl, group: crawl0.04, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.06, angular: 0.0, duration: 2.0, regime: crawl, group: crawl0.06, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.06, angular: -0.0, duration: 2.0, regime: crawl, group: crawl0.06, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.08, angular: 0.0, duration: 2.0, regime: crawl, group: crawl0.08, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.08, angular: -0.0, duration: 2.0, regime: crawl, group: crawl0.08, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.2, angular: 0.03, duration: 1.5, regime: crawl, group: crawl_arc0.20w0.03,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.2, angular: -0.03, duration: 1.5, regime: crawl, group: crawl_arc0.20w0.03,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.2, angular: -0.03, duration: 1.5, regime: crawl, group: crawl_arc0.20w-0.03,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.2, angular: 0.03, duration: 1.5, regime: crawl, group: crawl_arc0.20w-0.03,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.2, angular: 0.06, duration: 1.5, regime: crawl, group: crawl_arc0.20w0.06,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.2, angular: -0.06, duration: 1.5, regime: crawl, group: crawl_arc0.20w0.06,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.2, angular: -0.06, duration: 1.5, regime: crawl, group: crawl_arc0.20w-0.06,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.2, angular: 0.06, duration: 1.5, regime: crawl, group: crawl_arc0.20w-0.06,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}

@@ -1,0 +1,25 @@
+{
+  "name": "K06_direction_transitions",
+  "taught": "2026-12-01 19:28:04",
+  "camera_pose": [
+    0.6245327427142973,
+    0.2565023819107199,
+    1.55739702773688
+  ],
+  "camera_pose_deg": 89.23,
+  "taught_from": "config start pose",
+  "lidar": {
+    "n_scans": 20,
+    "n_points": 526,
+    "self_match": {
+      "ok": true,
+      "dx": 0.0004809419368342196,
+      "dy": 0.00037231156676819846,
+      "dyaw": -0.0009788039351463357,
+      "rms": 0.007087628810559508,
+      "inlier_frac": 0.9747191011235955,
+      "cond": 2.171890113822671
+    },
+    "usable": true
+  }
+}

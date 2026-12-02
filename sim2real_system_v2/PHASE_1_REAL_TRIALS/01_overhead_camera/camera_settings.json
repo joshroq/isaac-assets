@@ -1,0 +1,54 @@
+{
+  "mode": "manual",
+  "exposure": 39,
+  "gain": 32,
+  "saved": "2026-12-01 19:21:14",
+  "points_px": [
+    [
+      680.0,
+      376.0
+    ],
+    [
+      741.0,
+      364.0
+    ],
+    [
+      728.0,
+      451.0
+    ]
+  ],
+  "best": {
+    "exposure": 39,
+    "gain": 32,
+    "score": 216.9,
+    "stickers": {
+      "green": {
+        "S": 255,
+        "V": 140
+      },
+      "orange_red": {
+        "S": 218,
+        "V": 214
+      },
+      "pink": {
+        "S": 239,
+        "V": 162
+      }
+    }
+  },
+  "auto_reference": {
+    "green": {
+      "S": 89,
+      "V": 255
+    },
+    "orange_red": {
+      "S": 88,
+      "V": 250
+    },
+    "pink": {
+      "S": 84,
+      "V": 250
+    }
+  },
+  "note": "tuned by calib/camera_exposure.py --tune for the lighting at that time"
+}

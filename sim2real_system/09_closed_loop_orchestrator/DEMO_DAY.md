@@ -9,7 +9,11 @@ python3 surface_demo.py --surface light_carpet
 ```
 
 It runs `setup → preflight → grid → camera → rig → workspace → live → results → save`
-(about 40–50 min). It needs you only twice, in click windows:
+with **all 12 tests by default**, 3 real repeats per test (36 real trials), followed by
+Isaac simulation and optimisation. Allow time for charging between trials; the shorter
+`--tests quick` workflow takes about 40–50 min including calibration.
+**Saved grid and sticker files are reused automatically**, without calibration windows.
+When those files are missing, or you pass `--recalibrate`, it needs two click windows:
 1. **grid:** click the 4 outer corners (bottom-left, bottom-right, top-right, top-left), then press Enter in the review window.
 2. **camera:** with the rover parked at the grid centre facing up the image, click the green, orange-red and pink sticker centres, then press Enter.
 
@@ -22,6 +26,8 @@ python3 surface_demo.py --surface light_carpet --skip grid,camera     # already 
 python3 surface_demo.py --surface light_carpet --grid verify          # keep the saved grid, only check it
 python3 surface_demo.py --surface light_carpet live results           # only these steps
 python3 surface_demo.py --surface light_carpet --list                 # what's done
+python3 surface_demo.py --surface light_carpet --tests quick          # optional 3-test demo
+python3 surface_demo.py --surface light_carpet --recalibrate          # camera/grid moved
 ```
 
 The script sources `ros2env.sh` itself. `collect`, `optimise` and `verify` are extra steps
@@ -33,24 +39,29 @@ that only run when named (`python3 surface_demo.py --surface light_carpet collec
 |---|---|---|---|
 | `setup` | no | seconds | Creates a rig profile for the new floor: carpet homing gains, a fresh workspace, no old stations. The padded rig is saved first. |
 | `preflight` | no | ~30 s | Checks the Pi camera stream and exposure, the overhead frames, the rover link and battery, and that the GPU is free. |
-| `grid` | no | ~2 min | You click the 4 corners. The tool finds every tape crossing and fits pixels to metres, then verifies to ≤10 mm. |
-| `camera` | no | ~3 min | You click the 3 stickers. The camera sweeps 28 exposure/gain settings and keeps the one where the sticker colours are strongest. The sticker colours are then calibrated, and live tracking is checked. |
+| `grid` | no | skipped if saved; otherwise ~2 min | Reuses `calib/grid_calib.json`. To recalibrate, click the 4 corners; the tool fits pixels to metres and verifies to ≤10 mm. |
+| `camera` | no | skipped if saved; otherwise ~3 min | Reuses `calib/sticker_config.json`. To recalibrate, click the 3 stickers; the camera tunes exposure/gain, calibrates colours, and checks live tracking. |
 | `rig` | **yes** | ~2 min | Measures camera latency and the lidar convention, and the wheel-odometry slip on this floor (`odom_scale`). |
 | `workspace` | no | ~1 min | Draws the fence, every start pose, the rover footprint and the homing pre-goals on the camera image. Confirm they're all on the carpet. |
-| `live` | **yes** | ~25–35 min | **The main demo.** For each test, the rover drives itself to the start pose and runs it, 3 times. Isaac then runs the same tests, the optimiser fits the sim's physics, and the fitted sim is re-run. A single dashboard window shows all of this live. |
+| `live` | **yes** | longer for full; quick ~25–35 min | **The main demo.** All 12 tests by default. For each test, the rover drives itself to the start pose and runs it, 3 times. Isaac then runs the same tests, the optimiser fits the sim's physics, and the fitted sim is re-run. A single dashboard window shows all of this live. |
 | `collect` | **yes** | full: ~1 h + charges | Only needed for the full 12-test battery (training plus held-out set). Resumes after a battery stop. |
 | `optimise` | no | ~15–25 min | Isaac and the optimiser run on recorded trials. Use this if the rover dies mid-`live`. |
 | `verify` | no* | ~10–20 min | Held-out check: the fitted sim against real trials it wasn't fitted on. *If no held-out recording exists, the rover drives fresh trials. |
 | `results` | no | — | Prints the session pages and fitted parameters, and opens the dashboard and progress plots. |
 | `save` | no | — | Saves the light_carpet rig profile. |
 
-The **quick** test set (`--tests quick`, the default) is T1 straight, T2 spin and T6 spin
-sweep. Between them these identify both parameters the live loop fits: the turning gain
-(`wheel_distance`) and the drive torque cap (`drive_max_force`). `--tests full` runs all
-12 tests, which is only practical for `collect` (about 1 h of driving and 2–3 battery charges).
+The **full** test set (`--tests full`, the default) runs all 12 tests: T1, T2, T3, T3b,
+T4, T5, T6 and R1–R5. The optional **quick** set (`--tests quick`) runs T1 straight,
+T2 spin and T6 spin sweep. Between them these identify both parameters the live loop
+fits: the turning gain (`wheel_distance`) and the drive torque cap (`drive_max_force`).
+The full live run takes longer and may require multiple battery charges; resume with
+`--from live` after charging. `collect --tests full` additionally records a second
+iteration for held-out testing (72 real trials total, about 1 h of driving plus charges).
 
 `setup` is already done for light_carpet (see below). If you calibrate before the audience
-arrives, start the demo itself with `--skip grid,camera` (or `--from rig`).
+arrives, the normal command reuses those files automatically. After moving the camera
+or grid, use `--recalibrate`. Naming `grid` or `camera` explicitly also reruns that
+calibration; `--grid verify` checks the saved grid without recalibrating.
 
 The `workspace` image is shown for 5 s and saved to `rig_profiles/light_carpet/workspace.png`.
 The run stops automatically if a start pose or homing pre-goal falls outside the fence, but
@@ -83,8 +94,9 @@ python3 rig_profile.py list
 ```
 
 The grid, camera exposure, sticker colours, camera latency and `odom_scale` from the
-padded setup are still in place as placeholders. The `grid`, `camera` and `rig` steps
-replace them on the carpet. Do not record data before those three have run.
+padded setup may still be in place as placeholders. On a new setup, use `--recalibrate`
+so the `grid` and `camera` steps replace them; `rig` then measures this floor.
+Do not record data until calibration has been completed for the current setup.
 
 ## If something goes wrong
 

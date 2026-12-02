@@ -37,6 +37,9 @@ stdout (one event per line, flushed)
     odom T X Y YAW VX WZ            wheel odometry (/odom)
     odom2 T X Y YAW VX WZ           lidar odometry (/odom_rf2o)
     gyro T WZ                       IMU yaw rate, bias-corrected (bias learnt while still)
+    imu T AX AY AZ GX GY GZ         full raw IMU sample (m/s^2, rad/s; not bias-corrected)
+    wheels T ODL ODR                left / right wheel odometer (m, /odom/odom_raw)
+    volt T V                        battery voltage (/voltage, <= 10 Hz)
     scan T ANGLE_MIN ANGLE_INC R0 R1 ...   ranges in mm (0 = no return)
     guard_stop DIST                 translation blocked by an obstacle
     seq_start T / seq_step I T / seq_done T / seq_abort REASON
@@ -213,6 +216,8 @@ def main():
     ap.add_argument("--odom2-topic", default="/odom_rf2o")
     ap.add_argument("--imu-topic", default="/imu/data_raw")
     ap.add_argument("--scan-topic", default="/scan")
+    ap.add_argument("--wheels-topic", default="/odom/odom_raw",
+                    help="per-side wheel odometer [left, right] in m (ugv_bringup Float32MultiArray)")
     ap.add_argument("--max-linear", type=float, default=0.7)
     ap.add_argument("--max-angular", type=float, default=2.5)
     # chassis box around the lidar origin (base_footprint): returns inside it are the
@@ -231,14 +236,14 @@ def main():
     from geometry_msgs.msg import Twist
     from nav_msgs.msg import Odometry
     from sensor_msgs.msg import Imu, LaserScan
-    from std_msgs.msg import Float32
+    from std_msgs.msg import Float32, Float32MultiArray
 
     rclpy.init()
     node = Node("sim2real_rover_agent")
     pub = node.create_publisher(Twist, args.cmd_topic, 10)
     st = {"odom_t": 0.0, "odom2_t": 0.0, "gyro_t": 0.0, "scan_t": 0.0,
           "volt": float("nan"), "bias": 0.0, "bias_n": 0, "scan": None,
-          "scan_req": 0, "still_since": None, "commanding": False}
+          "scan_req": 0, "still_since": None, "commanding": False, "volt_emit_t": 0.0}
     out = queue.Queue()            # telemetry lines produced in callbacks
 
     def on_odom(msg, tag):
@@ -259,6 +264,20 @@ def main():
             st["bias_n"] = min(st["bias_n"] + 1, 400)
             st["bias"] += (wz - st["bias"]) / st["bias_n"]
         out.put(("gyro", f"{now:.4f}", f"{wz - st['bias']:.5f}"))
+        accel, rate = msg.linear_acceleration, msg.angular_velocity
+        out.put(("imu", f"{now:.4f}", f"{accel.x:.4f}", f"{accel.y:.4f}", f"{accel.z:.4f}",
+                 f"{rate.x:.5f}", f"{rate.y:.5f}", f"{rate.z:.5f}"))
+
+    def on_wheels(msg):
+        if len(msg.data) >= 2:
+            out.put(("wheels", f"{time.time():.4f}", f"{msg.data[0]:.5f}", f"{msg.data[1]:.5f}"))
+
+    def on_voltage(msg):
+        now = time.time()
+        st["volt"] = float(msg.data)
+        if now - st["volt_emit_t"] >= 0.1:
+            st["volt_emit_t"] = now
+            out.put(("volt", f"{now:.4f}", f"{st['volt']:.3f}"))
 
     def on_scan(msg):
         st["scan"] = msg
@@ -276,7 +295,8 @@ def main():
                              qos_profile_sensor_data)
     node.create_subscription(Imu, args.imu_topic, on_imu, qos_profile_sensor_data)
     node.create_subscription(LaserScan, args.scan_topic, on_scan, qos_profile_sensor_data)
-    node.create_subscription(Float32, "/voltage", lambda m: st.update(volt=float(m.data)), 10)
+    node.create_subscription(Float32, "/voltage", on_voltage, 10)
+    node.create_subscription(Float32MultiArray, args.wheels_topic, on_wheels, qos_profile_sensor_data)
 
     import os
 

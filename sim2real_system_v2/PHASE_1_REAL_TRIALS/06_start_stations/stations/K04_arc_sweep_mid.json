@@ -1,0 +1,25 @@
+{
+  "name": "K04_arc_sweep_mid",
+  "taught": "2026-12-01 19:27:17",
+  "camera_pose": [
+    0.51945316125134,
+    0.45552024039406985,
+    1.6376244703014649
+  ],
+  "camera_pose_deg": 93.83,
+  "taught_from": "config start pose",
+  "lidar": {
+    "n_scans": 20,
+    "n_points": 457,
+    "self_match": {
+      "ok": true,
+      "dx": 0.000794832581550744,
+      "dy": -0.0005139560354499745,
+      "dyaw": 0.00010022661815291042,
+      "rms": 0.010417632943412303,
+      "inlier_frac": 1.0,
+      "cond": 2.0667566250133533
+    },
+    "usable": true
+  }
+}

@@ -1,5 +1,9 @@
 # sim2real_system: the rover + physics optimiser system, start to finish
 
+> **v2:** `../sim2real_system_v2/` separates this into phase 1 (real trials recorded into a
+> stored dataset, `sim2real_calib/real_trials/`) and phase 2 (offline simulation from that
+> dataset). This v1 snapshot is kept as is.
+
 This folder contains a snapshot of the rover + optimiser system, grouped in the order
 the system runs.
 

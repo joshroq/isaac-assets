@@ -1,0 +1,28 @@
+name: K06_direction_transitions
+# Changes between moving states with no stop: straight to arc, arc to straight, arc left to right, forward to reverse, spin left to right. Measures: transient lag and overshoot between two non-zero commands, reversal deceleration.
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 24 steps, 19.5 s. Start pose {'x': 0.5, 'y': 0.34, 'yaw': 90}.
+steps:
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.5, regime: idle}
+  - {linear: 0.0, angular: -0.8, duration: 0.6, regime: marker, group: marker, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.2, angular: 0.0, duration: 0.6, regime: transition, group: trans_fwd}
+  - {linear: 0.2, angular: 0.5, duration: 0.6, regime: transition, group: trans_fwd_to_arc_left}
+  - {linear: 0.2, angular: 0.0, duration: 0.5, regime: transition, group: trans_arc_to_fwd}
+  - {linear: -0.2, angular: 0.0, duration: 1.7, regime: transition, group: trans_reverse_from_fwd}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.2, angular: 0.0, duration: 0.6, regime: transition, group: trans_fwd}
+  - {linear: 0.2, angular: -0.5, duration: 0.6, regime: transition, group: trans_fwd_to_arc_right}
+  - {linear: -0.2, angular: 0.0, duration: 1.2, regime: transition, group: trans_reverse_from_arc}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 1.0, regime: transition, group: trans_spin_left}
+  - {linear: 0.0, angular: -0.8, duration: 1.0, regime: transition, group: trans_spin_reversal}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.3, angular: 0.0, duration: 0.5, regime: transition, group: trans_fwd_fast}
+  - {linear: -0.3, angular: 0.0, duration: 0.5, regime: transition, group: trans_direct_reversal}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.2, angular: 0.5, duration: 0.8, regime: transition, group: trans_arc_left}
+  - {linear: 0.2, angular: -0.5, duration: 0.8, regime: transition, group: trans_arc_left_to_right}
+  - {linear: -0.2, angular: 0.0, duration: 1.6, regime: transition, group: trans_reverse_after_arcs}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}

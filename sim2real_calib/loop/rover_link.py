@@ -122,6 +122,13 @@ class RoverLink:
         self.odom = None            # (t, x, y, yaw, vx, wz) wheel odom
         self.odom2 = None           # same, lidar odometry (rf2o)
         self.odom_log = None        # list while recording (wheel odom)
+        # More lists filled while recording a trial (None = not recording), desktop time first:
+        self.gyro_log = None        # (t, wz) bias-corrected yaw rate
+        self.imu_log = None         # (t, ax, ay, az, gx, gy, gz) raw IMU
+        self.wheels_log = None      # (t, left m, right m) wheel odometers
+        self.volt_log = None        # (t, volts) battery, ~10 Hz
+        self.voltage_fast = float("nan")   # latest 'volt' line (status voltage is 1 Hz)
+        self.last_step_times = []   # (step index, desktop time) of the last sequence's steps
         self.subs = 0
         self.have_odom = self.have_rf2o = self.have_gyro = self.have_scan = False
         self.gyro_bias = 0.0
@@ -522,6 +529,18 @@ class RoverLink:
                 if is_live:
                     self.clock.observe(arrival_time, rover_stamp)
                     self.integrator.gyro(self.clock.to_desktop(rover_stamp, arrival_time), float(fields[2]))
+                if self.gyro_log is not None:
+                    self.gyro_log.append((self.clock.to_desktop(rover_stamp, arrival_time), float(fields[2])))
+                continue
+            # IMU / wheel odometers / battery: recorded per trial (lists set by the recorder)
+            if message_kind in ("imu", "wheels", "volt") and len(fields) == {"imu": 8, "wheels": 4, "volt": 3}[message_kind]:
+                desktop_time = self.clock.to_desktop(float(fields[1]), arrival_time)
+                values = [float(field) for field in fields[2:]]
+                if message_kind == "volt" and is_live:
+                    self.voltage_fast = values[0]
+                target_log = {"imu": self.imu_log, "wheels": self.wheels_log, "volt": self.volt_log}[message_kind]
+                if target_log is not None:
+                    target_log.append((desktop_time, *values))
                 continue
             if message_kind == "scan" and len(fields) >= 5:
                 desktop_time = self.clock.to_desktop(float(fields[1]), arrival_time)
@@ -703,9 +722,16 @@ class RoverLink:
         seq_start_time, _ = self._wait_event("seq_start", 8.0)
         deadline = seq_start_time + total_duration + extra_timeout
         link_dropped = False
+        self.last_step_times = []
         while True:
             try:
                 event_time, event_kind, args = self.events.get(timeout=tick)
+                if event_kind == "seq_step" and args:
+                    try:
+                        self.last_step_times.append((int(args[0]), event_time))
+                    except ValueError:
+                        pass
+                    continue
                 if event_kind == "seq_done":
                     if link_dropped:
                         self.log("[rover] trial finished on the rover during the dropout; "

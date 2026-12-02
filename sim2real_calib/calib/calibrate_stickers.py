@@ -17,7 +17,6 @@ import json
 import math
 from pathlib import Path
 import sys
-import time
 
 import cv2
 import numpy as np
@@ -26,6 +25,8 @@ from sticker_tracker import DEFAULT_CONFIG, StickerTracker, transform_points
 
 HERE = Path(__file__).resolve().parent
 CALIB = HERE.parent / 'calib' / 'grid_calib.json'
+sys.path.insert(0, str(HERE.parent / 'capture'))
+from stream import capture_clean, caption  # noqa: E402  (artifact-free still + its caption)
 NAMES = ['green', 'orange_red', 'pink']
 
 
@@ -81,10 +82,13 @@ def sample_color(frames, point, radius=3):
 
 
 # OpenCV window: the user clicks the green, orange-red, pink sticker centres in that
-# order (U undo, Enter accept, Q/Esc cancel). Returns a 3 x 2 pixel array or None.
-def click_points(frame):
+# order (U undo, Enter accept, Q/Esc cancel). recapture() -> a new stream.CleanCapture
+# (or None) enables R: a new frame, clicks kept (rover and camera have not moved).
+# Returns a 3 x 2 pixel array or None.
+def click_points(frame, recapture=None, capture=None):
     points = []
-    title = 'Sticker setup: green, orange-red, pink (U undo, Enter finish, Q cancel)'
+    title = ('Sticker setup: green, orange-red, pink (U undo, R new frame, Enter finish, Q cancel)'
+             if recapture is not None else 'Sticker setup: green, orange-red, pink (U undo, Enter finish, Q cancel)')
     cv2.namedWindow(title)
     def click(event, x, y, flags, _):
         if event == cv2.EVENT_LBUTTONDOWN and len(points) < 3:
@@ -99,12 +103,18 @@ def click_points(frame):
                 cv2.putText(display_frame, name, (x + 10, y), cv2.FONT_HERSHEY_SIMPLEX, .5, (255, 255, 255), 1)
             instruction = 'Click ' + NAMES[len(points)] if len(points) < 3 else 'Enter to save'
             cv2.putText(display_frame, instruction, (10, 28), cv2.FONT_HERSHEY_SIMPLEX, .7, (0, 255, 255), 2)
+            if recapture is not None:
+                caption(display_frame, capture, 'R = new frame (clicks are kept)   U = undo   Q = quit')
             cv2.imshow(title, display_frame)
             pressed_key = cv2.waitKey(20) & 0xff
             if pressed_key in (ord('q'), 27):
                 return None
             if pressed_key == ord('u') and points:
                 points.pop()
+            if pressed_key in (ord('r'), ord('R')) and recapture is not None:
+                new_capture = recapture()
+                if new_capture is not None:
+                    capture, frame = new_capture, new_capture.frame
             if pressed_key in (10, 13) and len(points) == 3:
                 return np.asarray(points, float)
     finally:
@@ -175,31 +185,39 @@ def main():
             with open(args.out) as f:
                 saved = json.load(f)
         sample_frames = []
+        latest = {'capture': None}          # the still clicked on (R replaces it)
         if args.image:
             frame = cv2.imread(args.image)
         else:
-            sys.path.insert(0, str(HERE.parent / 'capture'))
-            from stream import LatestFrame
-            camera_stream = LatestFrame()
-            try:
-                frame = camera_stream.wait_first(20) if camera_stream.opened() else None
-                # ~1 s of distinct frames for colour sampling; keep the rover still
-                last_counter, deadline = None, time.time() + 2.0
-                while frame is not None and len(sample_frames) < 15 and time.time() < deadline:
-                    f, _, frame_counter = camera_stream.read()
-                    if frame_counter != last_counter:
-                        sample_frames.append(f)
-                        last_counter = frame_counter
-                    time.sleep(.02)
-            finally:
-                camera_stream.release()
+            # artifact-free still (median of ~0.5 s) + its undamaged frames for colour
+            # sampling; keep the rover still
+            latest['capture'] = capture_clean(n=15)
+            if latest['capture'] is not None:
+                print(latest['capture'].describe())
+            frame = latest['capture'].frame if latest['capture'] is not None else None
         if frame is None:
             raise ValueError('No overhead frame. Start the camera stream and stop other UDP 5000 consumers.')
         if grid.get('image_size') != [frame.shape[1], frame.shape[0]]:
             raise ValueError('Grid calibration resolution does not match the overhead frame')
-        points = parse_pairs(args.points_px) if args.points_px else click_points(frame)
+
+        # R in the click window: take a new clean still (and its sample frames)
+        def recapture():
+            new_capture = capture_clean(n=15)
+            if new_capture is not None:
+                print(new_capture.describe())
+                latest['capture'] = new_capture
+            return new_capture
+
+        live = not args.image
+        points = parse_pairs(args.points_px) if args.points_px else \
+            click_points(frame, recapture if live else None, latest['capture'])
         if points is None:
             return 1
+        if latest['capture'] is not None:
+            if args.points_px and latest['capture'].scene_moving:
+                raise ValueError('the scene moved during the capture (most frames differ) - keep the rover '
+                                 'and people still and run it again')
+            frame, sample_frames = latest['capture'].frame, latest['capture'].frames
         positions = parse_pairs(args.positions_m) if args.positions_m else None
         if positions is None and saved.get('geometry_measured'):
             positions = np.asarray([sticker['body_xy_m'] for sticker in saved['stickers']], float)

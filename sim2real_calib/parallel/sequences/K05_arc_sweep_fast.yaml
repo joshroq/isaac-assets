@@ -1,0 +1,25 @@
+name: K05_arc_sweep_fast
+# Arcs at 0.50 m/s, turn radius 1, 0.5 m, left and right, each driven out and retraced backward. Measures: yaw and speed gain vs curvature, the turning-centre (ICR) positions, sideways slip, left/right asymmetry.
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 21 steps, 16.3 s. Start pose {'x': 0.5, 'y': 0.31, 'yaw': 90}.
+steps:
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.5, regime: idle}
+  - {linear: 0.0, angular: -0.8, duration: 0.6, regime: marker, group: marker, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.5, angular: 0.5, duration: 0.8, regime: arc, group: arc0.50k+1.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.5, angular: -0.5, duration: 0.8, regime: arc, group: arc0.50k+1.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.5, angular: -0.5, duration: 0.8, regime: arc, group: arc0.50k-1.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.5, angular: 0.5, duration: 0.8, regime: arc, group: arc0.50k-1.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.5, angular: 1.0, duration: 0.8, regime: arc, group: arc0.50k+2.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.5, angular: -1.0, duration: 0.8, regime: arc, group: arc0.50k+2.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.5, angular: -1.0, duration: 0.8, regime: arc, group: arc0.50k-2.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.5, angular: 1.0, duration: 0.8, regime: arc, group: arc0.50k-2.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}

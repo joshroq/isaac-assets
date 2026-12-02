@@ -58,10 +58,11 @@ sys.path.insert(0, str(REPO / "ugv_controller_v2" / "calibration"))
 import calib_params as C            # noqa: E402
 import features as F                # noqa: E402
 import calibrate as CAL             # noqa: E402
+import dist_score as DS             # noqa: E402
 import build_targets as BT          # noqa: E402
 from homing import (load_config, start_pose, go_to_pose, in_workspace,  # noqa: E402
                     HomingError, CONFIG)
-from sim_batch import run_battery   # noqa: E402
+from sim_batch import run_battery, run_battery_repeats   # noqa: E402
 import stations as ST               # noqa: E402
 from dashboard import Dashboard, Track, CANDIDATE, place_at  # noqa: E402
 import param_sheet as PS            # noqa: E402
@@ -651,11 +652,31 @@ def build_targets(real, plan, scoring, log):
     return targets
 
 
-# Loss = sum over scored features of z^2, z = (sim - real mean) / sigma, where sigma
-# combines the real repeat spread with the sim's own run-to-run noise. Missing features
-# cost MISSING_PENALTY. Returns (loss, number of features, {test.feature: z}).
-def score(sim_feats, targets):
-    """sigma-weighted squared feature error (same definition as calibrate.Objective)."""
+# Sim features per test are either ONE draw ({feature: value}) or several draws
+# ([{feature: value}, ...], from --sim-repeats). True when any test has >= 2 draws.
+def has_sim_draws(sim_feats):
+    return any(isinstance(value, list) and len(value) > 1 for value in sim_feats.values())
+
+
+# Loss of the sim against the real targets. Returns (loss, number of loss terms,
+# {test.feature: z}).
+#  * one sim draw per test: z = (sim - real mean) / sigma, sigma combining the real
+#    repeat spread with the sim's ASSUMED run-to-run noise (calibrate.SIM_NOISE_REL);
+#    missing features cost MISSING_PENALTY. (The original single-draw score.)
+#  * several draws per test: optimize/dist_score.py - a mean term (standardised mean
+#    difference) and a spread term (is the sim as variable as the rover) per feature,
+#    from the MEASURED sim scatter. Spread z's (signed) are keyed "test.feature:spread";
+#    the loss penalises spread one-sided by default (dist_score, spread_sides).
+def score(sim_feats, targets, spread_weight=1.0, spread_sides="upper"):
+    """sigma-weighted squared feature error (single draw) or distribution score (draws)."""
+    if has_sim_draws(sim_feats):
+        result = DS.score(sim_feats, targets, spread_weight, spread_sides)
+        z_scores = dict(result["parts_mean"])
+        z_scores.update({f"{key}:spread": z for key, z in result["parts_spread"].items()})
+        z_scores.update({key: None for key in result["missing"]})
+        return result["loss"], result["n"], z_scores
+    sim_feats = {test: (value[0] if isinstance(value, list) and value else value)
+                 for test, value in sim_feats.items()}
     loss, feature_count, z_scores = 0.0, 0, {}
     for test, target in targets.items():
         sim_values = sim_feats.get(test, {})
@@ -675,13 +696,19 @@ def score(sim_feats, targets):
 # Optimiser objective (see docstring): parameter vector -> loss, one Isaac launch for
 # all scored tests per candidate; results cached by rounded vector, every evaluation
 # logged to opt/evals.csv and pushed to the window.
+# With sim_repeats K > 1 each launch drives the battery K times (sim_batch.
+# run_battery_repeats) and the candidate is scored on all K draws (dist_score); the
+# display code keeps receiving one track per test (the first draw).
 class BatchObjective:
     """theta-vector -> loss, one Isaac launch per candidate (all scored tests at once)."""
 
-    def __init__(self, base, keys, targets, plan, surface, combine, workroot, log):
+    def __init__(self, base, keys, targets, plan, surface, combine, workroot, log,
+                 sim_repeats=1, spread_weight=1.0, spread_sides="upper"):
         self.base, self.keys, self.targets = dict(base), keys, targets
         self.plan = {test: plan[test] for test in targets if targets[test]["features"]}
         self.surface, self.combine, self.workroot, self.log = surface, combine, workroot, log
+        self.sim_repeats, self.spread_weight = max(1, int(sim_repeats)), spread_weight
+        self.spread_sides = spread_sides
         self.cache, self.n = {}, 0
         self.best = None
         self.on_start = None            # f(eval_no, tag): an Isaac launch is starting
@@ -697,7 +724,9 @@ class BatchObjective:
         return theta_full
 
     # Run the battery in Isaac (one retry) and extract every test's features.
-    # Returns (csvs, features, seconds) or (None, None, seconds).
+    # Returns (csvs, features, seconds) or (None, None, seconds). csvs is one track per
+    # test (the first draw); features is {test: {feature: value}} for one draw, or
+    # {test: [{feature: value} per draw]} when sim_repeats > 1.
     def evaluate(self, theta, plan, tag):
         self.n += 1
         if self.on_start is not None:
@@ -706,15 +735,20 @@ class BatchObjective:
         start_time = time.time()
         for attempt in range(2):
             try:
-                sim_csvs = run_battery(theta, plan, eval_dir, self.combine)
+                csv_draws = run_battery_repeats(theta, plan, eval_dir, self.combine,
+                                                repeats=self.sim_repeats, shuffle_seed=self.n)
                 break
             except Exception as exc:
                 self.log(f"[sim] eval {self.n} launch failed ({exc}); "
                          f"{'retrying' if attempt == 0 else 'giving up'}")
                 if attempt:
                     return None, None, time.time() - start_time
-        sim_features = {test: F.extract(*F.load_csv(sim_csvs[test]), plan[test]) for test in plan}
-        return sim_csvs, sim_features, time.time() - start_time
+        sim_csvs = {test: csv_paths[0] for test, csv_paths in csv_draws.items()}
+        draw_features = {test: [F.extract(*F.load_csv(csv_path), plan[test]) for csv_path in csv_draws[test]]
+                         for test in plan}
+        if self.sim_repeats == 1:
+            draw_features = {test: draws[0] for test, draws in draw_features.items()}
+        return sim_csvs, draw_features, time.time() - start_time
 
     # Loss of one candidate vector (PENALTY if invalid or the launch failed).
     def __call__(self, x, tag="opt"):
@@ -730,7 +764,7 @@ class BatchObjective:
         sim_csvs, sim_features, seconds = self.evaluate(theta, self.plan, tag)
         if sim_features is None:
             return PENALTY
-        loss, feature_count, z_scores = score(sim_features, self.targets)
+        loss, feature_count, z_scores = score(sim_features, self.targets, self.spread_weight, self.spread_sides)
         rms_z = math.sqrt(loss / max(feature_count, 1))
         record = {"x": x, "theta": theta, "loss": loss, "rms_z": rms_z, "csvs": sim_csvs,
                "feats": sim_features, "parts": z_scores}
@@ -1061,6 +1095,15 @@ def main():
     parser.add_argument("--keys", default=None,
                     help="comma list of sim parameters to update (default: loop_config.yaml keys)")
     parser.add_argument("--max-evals", type=int, default=12, help="Isaac evaluations per iteration")
+    parser.add_argument("--sim-repeats", type=int, default=1,
+                    help="battery repeats per Isaac launch (default 1 = the single-draw score). "
+                         ">= 2 scores every evaluation on all draws with optimize/dist_score.py: "
+                         "mean term + spread term from the MEASURED sim scatter")
+    parser.add_argument("--spread-weight", type=float, default=1.0,
+                    help="weight of dist_score's spread terms in the loss (with --sim-repeats >= 2)")
+    parser.add_argument("--spread-sides", choices=DS.SPREAD_SIDES, default="upper",
+                    help="upper (default): penalise only a sim MORE variable than the rover; "
+                         "both: also penalise a sim more consistent than the rover")
     parser.add_argument("--trust", type=float, default=0.5,
                     help="iteration-1 search radius as a fraction of each key's range; "
                          "shrinks x0.6 per iteration")
@@ -1300,7 +1343,7 @@ def main():
             opt_dir = iter_dir / "opt"
             opt_dir.mkdir(exist_ok=True)
             objective = BatchObjective(theta, keys, targets, plan, args.surface, args.combine_mode,
-                                 opt_dir, log)
+                                 opt_dir, log, args.sim_repeats, args.spread_weight, args.spread_sides)
             params.iteration(iteration, args.iterations, max(args.trust * 0.6 ** (iteration - 1), 0.08))
             sim_tiles = SimTiles(view, real_trials, keys, iteration, args, params)
             objective.on_start, objective.on_eval = sim_tiles.start, sim_tiles.done
@@ -1310,7 +1353,7 @@ def main():
                                              "before")
             if features_before is None:
                 raise RuntimeError("baseline Isaac run failed - see the eval dir isaac.log")
-            loss_before, n_features, z_before = score(features_before, targets)
+            loss_before, n_features, z_before = score(features_before, targets, args.spread_weight, args.spread_sides)
             rms_before = math.sqrt(loss_before / max(n_features, 1))
             sim_tiles.done({"n": objective.n, "tag": "before", "theta": dict(theta), "loss": loss_before,
                        "rms_z": rms_before, "csvs": csvs_before,
@@ -1343,7 +1386,7 @@ def main():
                 log("[sim] AFTER: best parameters on the full battery")
                 csvs_after, features_after, _ = objective.evaluate(theta_new, {test_name: plan[test_name] for test_name in real_trials if real_trials[test_name]},
                                                  "after")
-                loss_after, n_features_after, _ = score(features_after, targets) if features_after else (loss_before, n_features, None)
+                loss_after, n_features_after, _ = score(features_after, targets, args.spread_weight, args.spread_sides) if features_after else (loss_before, n_features, None)
                 rms_after = math.sqrt(loss_after / max(n_features, 1))
             log(f"[loop] iteration {iteration}: rms_z {rms_before:.2f} -> {rms_after:.2f}   "
                 + ", ".join(f"{key}: {theta[key]:.4g} -> {theta_new[key]:.4g}" for key in keys))

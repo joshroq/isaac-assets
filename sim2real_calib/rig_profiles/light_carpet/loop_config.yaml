@@ -8,8 +8,8 @@
 # the fence keeps the whole chassis on foam; concrete-era recorded excursions were
 # x 0.23-0.86, y 0.08-1.00. (concrete fence: x [-0.15, 1.15], y [-0.15, 1.05])
 workspace:
-  x: [-0.15, 1.15]
-  y: [0.00, 1.30]
+  x: [0.05, 0.95]   # = the taped grid inset 5 cm (kinematic_battery.py --update-config)
+  y: [0.05, 0.95]   # = the taped grid inset 5 cm (kinematic_battery.py --update-config)
 
 # Return-to-start ("homing") controller - closed loop on the overhead camera pose.
 homing:
@@ -50,6 +50,16 @@ start_poses:
   R3_arcs_slow:   {x: 0.50, y: 0.60, yaw: 90}
   R4_arcs_fast:   {x: 0.50, y: 0.55, yaw: 90}
   R5_nav_pattern: {x: 0.80, y: 0.45, yaw: 90}    # opening left spin swings it to x ~0.07
+  # kinematic battery (parallel/kinematic_battery.py --update-config): each path centred on the grid, >= 15 cm inside its edges
+  K01_translation_sweep:       {x: 0.50, y: 0.30, yaw: 90}
+  K02_rotation_sweep:          {x: 0.50, y: 0.50, yaw: 90}
+  K03_arc_sweep_slow:          {x: 0.50, y: 0.38, yaw: 90}
+  K04_arc_sweep_mid:           {x: 0.50, y: 0.31, yaw: 90}
+  K05_arc_sweep_fast:          {x: 0.50, y: 0.31, yaw: 90}
+  K06_direction_transitions:   {x: 0.50, y: 0.34, yaw: 90}
+  K07_acceleration_ramps:      {x: 0.53, y: 0.32, yaw: 90}
+  K08_short_pulses:            {x: 0.50, y: 0.45, yaw: 90}
+  K09_low_speed_deadband:      {x: 0.50, y: 0.35, yaw: 90}
   default:        {x: 0.50, y: 0.65, yaw: 90}
 
 # Where the rover is parked after the last trial of a session.
@@ -58,6 +68,8 @@ park: {x: 0.50, y: 0.50, yaw: 90}
 # Stop the loop (rover parked) below this pack voltage: this rover browns out and the
 # motors die before the Jetson does when the pack sags (3S pack, ~10.0 V is low).
 battery_min_v: 10.4   # pack browned out the motors at 10.17 V (2026-11-03)
+battery_rest_min_v: 10.6   # v2 recorder: floor on the RESTING voltage measured before each trial
+battery_sag_abort_v: 10.25 # v2 recorder: stop mid-trial if the LOADED voltage drops below (brownout 10.17)
 
 # Sim parameters the loop updates (geometry and masses are locked by calib_params).
 # wheel_distance = turning gain (the one knob the spin features identify, see
@@ -86,6 +98,16 @@ scoring:
   R3_arcs_slow:   ["v_k*", "w_k*"]
   R4_arcs_fast:   ["v_k*", "w_k*"]
   R5_nav_pattern: ["v_k*", "w_k*"]
+  # kinematic battery (parallel/kinematic_battery.py): the kinematic descriptors (optimize/kinematics.py)
+  K01_translation_sweep:       ["k_*"]
+  K02_rotation_sweep:          ["k_*"]
+  K03_arc_sweep_slow:          ["k_*"]
+  K04_arc_sweep_mid:           ["k_*"]
+  K05_arc_sweep_fast:          ["k_*"]
+  K06_direction_transitions:   ["k_*"]
+  K07_acceleration_ramps:      ["k_*"]
+  K08_short_pulses:            ["k_*"]
+  K09_low_speed_deadband:      ["k_*"]
 
 # Camera + odometry fusion for homing (fusion.py). The camera is absolute but ~0.2 s
 # late; odometry is prompt but drifts. yaw_source gyro = IMU yaw rate (immune to the

@@ -48,7 +48,8 @@ class LatestFrame:
 
     def __init__(self, url):
         self.url = url
-        self.cap = cv2.VideoCapture(url, cv2.CAP_FFMPEG)
+        from stream import open_stream          # same folder: opens with FFmpeg start-up noise muted
+        self.cap = open_stream(url)
         self._lock = threading.Lock()
         self._frame = None
         self._stamp = 0.0

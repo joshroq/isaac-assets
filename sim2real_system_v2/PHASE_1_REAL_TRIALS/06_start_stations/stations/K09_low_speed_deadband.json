@@ -1,0 +1,25 @@
+{
+  "name": "K09_low_speed_deadband",
+  "taught": "2026-12-01 19:29:25",
+  "camera_pose": [
+    0.5025374258522678,
+    0.5078486657535125,
+    1.533597542272637
+  ],
+  "camera_pose_deg": 87.87,
+  "taught_from": "config start pose",
+  "lidar": {
+    "n_scans": 20,
+    "n_points": 516,
+    "self_match": {
+      "ok": true,
+      "dx": 0.0002807255647717687,
+      "dy": -8.778044091935695e-05,
+      "dyaw": -0.0003008340040532638,
+      "rms": 0.004923748955940926,
+      "inlier_frac": 0.9510086455331412,
+      "cond": 2.160376597958454
+    },
+    "usable": true
+  }
+}

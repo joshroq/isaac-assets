@@ -16,7 +16,13 @@ Interactive (one consumer of UDP 5000 at a time - close live_tracking/receive fi
     python3 calibrate_grid.py --source stream --size 1   --spacing 0.25   # the 1x1 m grid
     python3 calibrate_grid.py --source stream --size 2x2 --spacing 0.5
     python3 calibrate_grid.py --source stream --size 1x4 --spacing 0.5
-    # click BL, BR, TR, TL (U undo, Q quit). Review: ENTER/S save, U re-click, Q quit.
+    # click BL, BR, TR, TL (U undo, R new frame, Q quit).
+    # Review: ENTER/S save, U re-click, R new frame (same clicks, fit redone), Q quit.
+
+The frame is a clean still: the per-pixel median of ~0.5 s of the stream, which removes
+the H.264 artifacts (smeared / green macroblocks) a single frame can carry; its caption
+says how many damaged frames were dropped. Still smeared (someone walked through)? R.
+A saved still works too: capture/grab_frame.py --out f.png, then --image f.png.
 
 Outer corners out of view? Click any 4+ known crossings instead:
     python3 calibrate_grid.py --source stream --size 1x4 --spacing 0.5 \\
@@ -51,29 +57,32 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SC = os.path.dirname(HERE)
 for sub in ("capture", "overhead", "loop"):
     sys.path.insert(0, os.path.join(SC, sub))
+from stream import caption  # noqa: E402  (artifact-free still + its caption)
 
 DEFAULT_OUT = os.path.join(HERE, "grid_calib.json")
 STICKERS = os.path.join(HERE, "sticker_config.json")
 C920E_HFOV = 70.4
 
 
-# Capture one image from the Raspberry Pi camera stream.
-# Returns a BGR NumPy image (height x width x 3), or None.
+# Capture one clean still from the Raspberry Pi camera stream: the per-pixel median of a
+# short burst (stream.capture_clean), which removes transient H.264 artifacts.
+# Returns a stream.CleanCapture (.frame = BGR image), or None.
 # Theory: digital image sampling; no homography is calculated here.
-def grab_frame():
-    from stream import LatestFrame, STREAM_URL
-    camera_stream = LatestFrame(STREAM_URL)
-    try:
-        frame = camera_stream.wait_first(20) if camera_stream.opened() else None
-        if frame is not None:
-            time.sleep(1.0)               # let the decoder reach a clean keyframe
-            frame = camera_stream.read()[0].copy()
-    finally:
-        camera_stream.release()
-    if frame is None:
+def grab_capture():
+    from stream import capture_clean
+    capture = capture_clean()
+    if capture is None:
         print("ERROR: no stream. Start the Pi camera service and stop other UDP 5000 "
               "consumers (live_tracking.py, receive.py, metric_overlay.py).", file=sys.stderr)
-    return frame
+    else:
+        print(capture.describe())
+    return capture
+
+
+# The clean still as a BGR image (or None).
+def grab_frame():
+    capture = grab_capture()
+    return capture.frame if capture is not None else None
 
 
 # Convert CLI pairs such as "0,0 1,0" into an N x 2 float array.
@@ -139,10 +148,13 @@ def _magnifier(img, frame, at, zoom=4, half=24):
 # Register corresponding image pixels for known grid anchors.
 # The user clicks in EXACTLY the order of anchor_coordinates_m.
 # These pairs initialize the planar homography in calibrate().
-def click_anchors(frame, dims, anchors_m, names, start=()):
+# recapture() -> a new stream.CleanCapture (or None) enables the R key: the clicks are
+# kept (the camera has not moved) and the new frame is shown. Returns (clicks, frame).
+def click_anchors(frame, dims, anchors_m, names, start=(), recapture=None, capture=None):
     clicked_pixels = list(start)
     mouse_state = {"hover": None}
-    window_name = "grid calibration: click anchors  (U undo, Q quit)"
+    window_name = ("grid calibration: click anchors  (U undo, R new frame, Q quit)" if recapture is not None
+                   else "grid calibration: click anchors  (U undo, Q quit)")
 
     def on_mouse(event, x, y, flags, _):
         mouse_state["hover"] = (x, y)
@@ -162,25 +174,33 @@ def click_anchors(frame, dims, anchors_m, names, start=()):
             if len(clicked_pixels) >= 2:
                 cv2.polylines(display_frame, [np.int32(clicked_pixels)], len(clicked_pixels) == len(anchors_m), (0, 200, 255), 1)
             if len(clicked_pixels) == len(anchors_m):
-                return np.array(clicked_pixels, float)
+                return np.array(clicked_pixels, float), frame
             instruction = f"click {names[len(clicked_pixels)]}  - centre of the tape crossing"
             cv2.putText(display_frame, instruction, (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 4, cv2.LINE_AA)
             cv2.putText(display_frame, instruction, (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2, cv2.LINE_AA)
             _schematic(display_frame, dims, anchors_m, len(clicked_pixels))
             _magnifier(display_frame, frame, mouse_state["hover"])
+            if recapture is not None:
+                caption(display_frame, capture, "R = new frame (clicks are kept)   U = undo   Q = quit")
             cv2.imshow(window_name, display_frame)
             pressed_key = cv2.waitKey(20) & 0xFF
             if pressed_key in (ord("q"), 27):
-                return None
+                return None, frame
             if pressed_key == ord("u") and clicked_pixels:
                 clicked_pixels.pop()
+            if pressed_key in (ord("r"), ord("R")) and recapture is not None:
+                new_capture = recapture()
+                if new_capture is not None:
+                    capture, frame = new_capture, new_capture.frame
     finally:
         cv2.destroyWindow(window_name)
 
 
-# Return save / redo / quit from the OpenCV review window.
-def review(img):
-    window_name = "grid calibration: review  (ENTER/S save, U re-click, Q quit)"
+# Return save / redo / recapture / quit from the OpenCV review window (recapture only
+# when allow_recapture: a new frame, same clicks, the fit redone on it).
+def review(img, allow_recapture=False):
+    window_name = ("grid calibration: review  (ENTER/S save, U re-click, R new frame, Q quit)"
+                   if allow_recapture else "grid calibration: review  (ENTER/S save, U re-click, Q quit)")
     cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
     cv2.resizeWindow(window_name, img.shape[1], img.shape[0])
     try:
@@ -191,6 +211,8 @@ def review(img):
                 return "save"
             if pressed_key == ord("u"):
                 return "redo"
+            if pressed_key in (ord("r"), ord("R")) and allow_recapture:
+                return "recapture"
             if pressed_key in (ord("q"), 27):
                 return "quit"
     finally:
@@ -590,9 +612,10 @@ def main():
             print(f"ERROR: cannot read {arguments.image}", file=sys.stderr)
             return 2
     elif arguments.source == "stream":
-        frame = grab_frame()
-        if frame is None:
+        frame_capture = grab_capture()
+        if frame_capture is None:
             return 3
+        frame = frame_capture.frame
     else:
         print("ERROR: give --image PATH or --source stream", file=sys.stderr)
         return 2
@@ -632,9 +655,22 @@ def main():
         print("ERROR: no DISPLAY for clicking; pass --points-px", file=sys.stderr)
         return 2
     clicked_pixels = parse_pairs(arguments.points_px) if arguments.points_px else None
+    live_stream = arguments.source == "stream" and not arguments.image
+    latest = {"capture": frame_capture if live_stream else None}   # the still in use (R replaces it)
+
+    # R (click or review window): a new clean still from the stream
+    def recapture():
+        print("taking a new frame ...")
+        new_capture = grab_capture()
+        if new_capture is not None:
+            latest["capture"] = new_capture
+        return new_capture
+
     while True:
         if clicked_pixels is None:
-            clicked_pixels = click_anchors(frame, grid_dimensions_m, anchor_coordinates_m, anchor_labels)
+            clicked_pixels, frame = click_anchors(frame, grid_dimensions_m, anchor_coordinates_m, anchor_labels,
+                                                  recapture=recapture if live_stream else None,
+                                                  capture=latest["capture"])
             if clicked_pixels is None:
                 print("cancelled")
                 return 1
@@ -656,7 +692,12 @@ def main():
             print(f"wrote {arguments.save}")
         if arguments.yes or not interactive:
             break
-        review_choice = review(review_frame)
+        review_choice = review(review_frame, allow_recapture=live_stream)
+        if review_choice == "recapture":            # same clicks, fit redone on a new frame
+            new_capture = recapture()
+            if new_capture is not None:
+                frame = new_capture.frame
+            continue
         if review_choice == "save":
             break
         if review_choice == "quit":

@@ -1,0 +1,195 @@
+name: K07_acceleration_ramps
+# Commands ramped at 0.4 m/s^2 and 1.0 rad/s^2 (0.1 s pieces) up to a hold and back to zero: linear, angular and combined. Measures: tracking lag of a ramped command, acceleration limits, response without step shocks.
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 101 steps, 21.5 s. Start pose {'x': 0.53, 'y': 0.32, 'yaw': 90}.
+steps:
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.5, regime: idle}
+  - {linear: 0.0, angular: -0.8, duration: 0.6, regime: marker, group: marker, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.0433, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0867, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.13, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.1733, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.2167, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.26, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.26, angular: 0.0, duration: 0.8, regime: ramp, group: ramp_lin, direction: 1,
+  phase: hold}
+  - {linear: 0.2167, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.1733, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.13, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0867, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0433, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.0433, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.0867, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.13, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.1733, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.2167, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.26, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.26, angular: 0.0, duration: 0.8, regime: ramp, group: ramp_lin, direction: -1,
+  phase: hold}
+  - {linear: -0.2167, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.1733, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.13, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.0867, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.0433, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.0, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_lin, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.0, angular: 0.1, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 0.2, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 0.3, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 0.4, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 0.5, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 0.6, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 0.7, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 0.8, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 0.9, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 1.0, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: 1.0, duration: 0.8, regime: ramp, group: ramp_yaw, direction: 1,
+  phase: hold}
+  - {linear: 0.0, angular: 0.9, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.8, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.7, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.6, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.5, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.4, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.3, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.2, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.1, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_yaw, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.0, angular: -0.1, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -0.2, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -0.3, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -0.4, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -0.5, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -0.6, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -0.7, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -0.8, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -0.9, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -1.0, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: up}
+  - {linear: 0.0, angular: -1.0, duration: 0.8, regime: ramp, group: ramp_yaw, direction: -1,
+  phase: hold}
+  - {linear: 0.0, angular: -0.9, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.8, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.7, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.6, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.5, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.4, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.3, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.2, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.1, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: -0.0, duration: 0.1, regime: ramp, group: ramp_yaw, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.04, angular: 0.08, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.08, angular: 0.16, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.12, angular: 0.24, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.16, angular: 0.32, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.2, angular: 0.4, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: up}
+  - {linear: 0.2, angular: 0.4, duration: 0.8, regime: ramp, group: ramp_arc, direction: 1,
+  phase: hold}
+  - {linear: 0.16, angular: 0.32, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.12, angular: 0.24, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.08, angular: 0.16, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.04, angular: 0.08, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.1, regime: ramp, group: ramp_arc, direction: 1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.04, angular: -0.08, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.08, angular: -0.16, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.12, angular: -0.24, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.16, angular: -0.32, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.2, angular: -0.4, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: up}
+  - {linear: -0.2, angular: -0.4, duration: 0.8, regime: ramp, group: ramp_arc, direction: -1,
+  phase: hold}
+  - {linear: -0.16, angular: -0.32, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.12, angular: -0.24, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.08, angular: -0.16, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.04, angular: -0.08, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: down}
+  - {linear: -0.0, angular: -0.0, duration: 0.1, regime: ramp, group: ramp_arc, direction: -1,
+  ramp: true, phase: down}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}

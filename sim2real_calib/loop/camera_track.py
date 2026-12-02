@@ -255,7 +255,8 @@ class CameraTrack:
             frame, result = self._frame, self._result
         if frame is None:
             return None
-        image = frame.copy()
+        from stream import brighten_for_display      # display copy only; tracking uses the raw frame
+        image = brighten_for_display(frame.copy())
         draw_metric_grid(image, self.H_m2img, self.grid_m)
         draw_axes_and_labels(image, self.H_m2img, self.grid_m)
         draw_tracking(image, result, self.tracker)

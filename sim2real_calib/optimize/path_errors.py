@@ -72,12 +72,17 @@ def summarise(pairs):
             "heading_deg": float(np.median(e[:, 2])), "pairs": len(e)}
 
 
+# Start-framed real repeats of a test: <d>/<test>/rep<N>.csv (any N, not rep*_raw.csv).
 def tracks_real(d, test):
-    return [start_frame(*load(c)) for c in sorted(glob.glob(f"{d}/{test}/rep[0-9].csv"))]
+    paths = [c for c in glob.glob(f"{d}/{test}/rep*.csv") if Path(c).stem[3:].isdigit()]
+    return [start_frame(*load(c)) for c in sorted(paths, key=lambda c: int(Path(c).stem[3:]))]
 
 
+# Start-framed sim draws of a test: <d>/<test>.csv, <d>/<test>__rep*.csv (older batches)
+# and <d>/<test>_rNN.csv (sim_batch.run_battery_repeats).
 def tracks_sim(d, test):
-    cs = sorted(glob.glob(f"{d}/{test}.csv") + glob.glob(f"{d}/{test}__rep*.csv"))
+    cs = sorted(glob.glob(f"{d}/{test}.csv") + glob.glob(f"{d}/{test}__rep*.csv")
+                + glob.glob(f"{d}/{test}_r[0-9][0-9].csv"))
     return [start_frame(*load(c)) for c in cs]
 
 

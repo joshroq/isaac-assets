@@ -1,0 +1,25 @@
+{
+  "name": "K07_acceleration_ramps",
+  "taught": "2026-12-01 19:28:23",
+  "camera_pose": [
+    0.5542625942008179,
+    0.4765788297870842,
+    1.4947081079484625
+  ],
+  "camera_pose_deg": 85.64,
+  "taught_from": "config start pose",
+  "lidar": {
+    "n_scans": 20,
+    "n_points": 556,
+    "self_match": {
+      "ok": true,
+      "dx": -0.00024572601633087224,
+      "dy": 9.399976946636772e-05,
+      "dyaw": 0.0006528957565351314,
+      "rms": 0.004438465356996625,
+      "inlier_frac": 0.9948717948717949,
+      "cond": 2.002246828979429
+    },
+    "usable": true
+  }
+}
