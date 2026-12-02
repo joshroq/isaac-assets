@@ -1,0 +1,25 @@
+{
+  "name": "K02_rotation_sweep",
+  "taught": "2026-12-02 12:24:00",
+  "camera_pose": [
+    0.510579548835222,
+    0.5113857254573926,
+    1.5953029700180354
+  ],
+  "camera_pose_deg": 91.4,
+  "taught_from": "config start pose",
+  "lidar": {
+    "n_scans": 20,
+    "n_points": 462,
+    "self_match": {
+      "ok": true,
+      "dx": 6.671502053327265e-05,
+      "dy": -3.741507183015354e-05,
+      "dyaw": 8.727284835386836e-05,
+      "rms": 0.007531650044795985,
+      "inlier_frac": 0.9949748743718593,
+      "cond": 2.2845463871702205
+    },
+    "usable": true
+  }
+}

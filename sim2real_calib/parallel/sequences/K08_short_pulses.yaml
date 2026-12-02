@@ -1,0 +1,69 @@
+name: K08_short_pulses
+# Short rotation pulses (0.5 and 0.8 rad/s for 0.25/0.5/1.0 s, 1.8 rad/s for 0.25/0.5 s) and translation pulses (0.2 m/s for 0.25/0.5 s), both directions. Measures: start-of-motion delay, breakaway (static friction), angle/distance per pulse, overrun after the pulse.
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 45 steps, 33.5 s. Start pose {'x': 0.5, 'y': 0.45, 'yaw': 90}.
+steps:
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.5, regime: idle}
+  - {linear: 0.0, angular: -0.8, duration: 0.6, regime: marker, group: marker, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.0, angular: 0.5, duration: 0.25, regime: pulse, group: pulse_rot0.5x0.25,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.0, angular: -0.5, duration: 0.25, regime: pulse, group: pulse_rot0.5x0.25,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.5, duration: 0.5, regime: pulse, group: pulse_rot0.5x0.50,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.0, angular: -0.5, duration: 0.5, regime: pulse, group: pulse_rot0.5x0.50,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.5, duration: 1.0, regime: pulse, group: pulse_rot0.5x1.00,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.0, angular: -0.5, duration: 1.0, regime: pulse, group: pulse_rot0.5x1.00,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.25, regime: pulse, group: pulse_rot0.8x0.25,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.0, angular: -0.8, duration: 0.25, regime: pulse, group: pulse_rot0.8x0.25,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.5, regime: pulse, group: pulse_rot0.8x0.50,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.0, angular: -0.8, duration: 0.5, regime: pulse, group: pulse_rot0.8x0.50,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 1.0, regime: pulse, group: pulse_rot0.8x1.00,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.0, angular: -0.8, duration: 1.0, regime: pulse, group: pulse_rot0.8x1.00,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 1.8, duration: 0.25, regime: pulse, group: pulse_rot1.8x0.25,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.0, angular: -1.8, duration: 0.25, regime: pulse, group: pulse_rot1.8x0.25,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 1.8, duration: 0.5, regime: pulse, group: pulse_rot1.8x0.50,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.0, angular: -1.8, duration: 0.5, regime: pulse, group: pulse_rot1.8x0.50,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.2, angular: 0.0, duration: 0.25, regime: pulse, group: pulse_tr0.2x0.25,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.2, angular: -0.0, duration: 0.25, regime: pulse, group: pulse_tr0.2x0.25,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.2, angular: 0.0, duration: 0.5, regime: pulse, group: pulse_tr0.2x0.50,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: -0.2, angular: -0.0, duration: 0.5, regime: pulse, group: pulse_tr0.2x0.50,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}

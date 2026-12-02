@@ -3,7 +3,8 @@
 
 Runs every stage automatically, one after another - rig setup, calibration, real-rover
 data collection, Isaac simulation, optimisation, results - using the project's own tools.
-The only input it needs is the two calibration click windows (4 grid corners, 3 stickers).
+Saved grid and sticker calibration is reused. When missing (or --recalibrate is set),
+the two calibration click windows need input (4 grid corners, 3 stickers).
 It stops at the first failed step and prints the command that continues from there.
 
     cd ~/projects/isaac-assets/sim2real_calib
@@ -12,8 +13,10 @@ It stops at the first failed step and prints the command that continues from the
     python3 surface_demo.py --surface light_carpet --skip grid,camera   # already calibrated
     python3 surface_demo.py --surface light_carpet live          # just these step(s)
     python3 surface_demo.py --surface light_carpet --list        # steps + what's done
+    python3 surface_demo.py --surface light_carpet --recalibrate # new camera/grid setup
 
 Full run = setup preflight grid camera rig workspace live results save.
+All 12 tests run by default; --tests quick selects only T1, T2 and T6.
 Extra steps (run by name): collect (full 12-test recording), optimise (fit recorded
 trials, no rover), verify (held-out check).
 
@@ -25,7 +28,7 @@ Steps:
   rig        MOVES: camera latency + lidar check, wheel-odometry scale for this floor
   workspace  draw the fence + every start pose on the camera image - check they're on the floor
   live       MOVES: the full closed loop with the rover in it - real trials -> Isaac ->
-             optimiser -> verify, one dashboard window (quick test set, ~25-35 min)
+             optimiser -> verify, one dashboard window (all 12 tests by default)
   collect    MOVES: real-only recording (quick or full battery; resumes after a battery stop)
   optimise   no rover: Isaac + optimiser on the recorded trials -> surfaces/<surface>_loop.yaml
   verify     held-out check of the fitted parameters (recorded iteration 2, or fresh trials)
@@ -51,7 +54,7 @@ PROFILES = SC / "rig_profiles"
 RUNS = SC / "loop" / "runs"
 TESTS = {
     # straight + both spin tests: identifies the turning gain (wheel_distance) and the
-    # torque cap (drive_max_force) the loop fits by default - the live-demo set
+    # torque cap (drive_max_force) the loop fits by default - the optional quick set
     "quick": "T1_straight,T2_spin,T6_spin_sweep",
     "full": ("T1_straight,T2_spin,T3_speed_sweep,T3b_top_speed,T4_arc,T5_stop,T6_spin_sweep,"
              "R1_straight_fb,R2_spin_rates,R3_arcs_slow,R4_arcs_fast,R5_nav_pattern"),
@@ -63,7 +66,7 @@ STEPS = ["setup", "preflight", "grid", "camera", "rig", "workspace", "live", "co
 PIPELINE = ["setup", "preflight", "grid", "camera", "rig", "workspace", "live", "results",
             "save"]
 MOVES = {"rig", "live", "collect"}
-RUNTIME = {"rig": "~2 min", "live": "~25-35 min", "collect": "quick ~8 min / full ~1 h + charges",
+RUNTIME = {"rig": "~2 min", "live": "full: 12 tests + Isaac + charging as needed; quick: ~25-35 min", "collect": "quick ~8 min / full ~1 h + charges",
            "optimise": "~15-25 min", "verify": "~10-20 min"}
 
 
@@ -229,12 +232,17 @@ def step_preflight(a):
         raise StepFailed(f"{failed_checks} preflight check(s) failed")
 
 
-# --grid calibrate: interactive 4-corner grid calibration; always followed by a
-# no-click verify of the saved grid against the live tape crossings (<= 10 mm).
+# Reuse an existing grid by default. Missing calibration, an explicitly named grid
+# step, --grid calibrate or --recalibrate runs the click workflow; --grid verify only
+# checks the saved grid against the live tape crossings (<= 10 mm).
 def step_grid(a):
+    if (a.grid == "auto" and not a.recalibrate and "grid" not in a.steps
+            and (SC / "calib" / "grid_calib.json").is_file()):
+        say("using saved calib/grid_calib.json (grid calibration skipped)", "ok")
+        return
     say("The tape grid must be EXACTLY 1 m (outer edge to outer edge), 1-inch tape, lines "
         "every 0.25 m, border tape INSIDE the square.")
-    if a.grid == "calibrate":
+    if a.grid != "verify":
         say("Click the 4 outer corners: bottom-left, bottom-right, top-right, top-left "
             "(U undo). Review window: Enter/S save, U re-click, Q quit.")
         run([PY, "calib/calibrate_grid.py", "--source", "stream", "--size", a.grid_size,
@@ -247,10 +255,15 @@ def step_grid(a):
     say(f"grid verified ({verify_image.relative_to(SC)})", "ok")
 
 
-# Tune the camera exposure for the stickers (user clicks the 3 stickers), calibrate
+# Reuse saved stickers unless the camera step or --recalibrate was requested.
+# Otherwise tune the exposure (user clicks the 3 stickers), calibrate
 # the sticker colours at the same click points, measure the tracking rate for 10 s and
 # re-save the camera-guard reference image (it depends on the exposure).
 def step_camera(a):
+    if (not a.recalibrate and "camera" not in a.steps
+            and (SC / "calib" / "sticker_config.json").is_file()):
+        say("using saved calib/sticker_config.json (sticker calibration skipped)", "ok")
+        return
     say("Park the rover near the grid centre, front facing UP the image, all three stickers "
         "(green front-left, orange-red front-right, pink rear) visible. Lighting as it will "
         "stay for the whole demo.")
@@ -508,13 +521,16 @@ def main():
     parser.add_argument("--from", dest="start", choices=PIPELINE,
                     help="continue the full run from this step")
     parser.add_argument("--skip", default="", help="comma list of steps to leave out")
-    parser.add_argument("--grid", choices=["calibrate", "verify"], default="calibrate",
-                    help="calibrate (click 4 corners; new floor) or only verify the saved grid")
+    parser.add_argument("--grid", choices=["auto", "calibrate", "verify"], default="auto",
+                    help="auto = reuse saved grid or calibrate if missing (default); "
+                         "calibrate = click 4 corners; verify = check saved grid")
+    parser.add_argument("--recalibrate", action="store_true",
+                    help="redo grid and sticker calibration even when saved files exist")
     parser.add_argument("--surface", required=True, help="e.g. light_carpet")
     parser.add_argument("--preset", choices=["carpet", "concrete", "foam"],
                     help="homing preset for a new surface (default from the name)")
-    parser.add_argument("--tests", choices=sorted(TESTS), default="quick",
-                    help="quick = T1,T2,T6 (live demo); full = all 12 tests")
+    parser.add_argument("--tests", choices=sorted(TESTS), default="full",
+                    help="full = all 12 tests (default); quick = T1,T2,T6")
     parser.add_argument("--repeats", default="3")
     parser.add_argument("--iterations", default="1")
     parser.add_argument("--max-evals", default="8", help="Isaac evaluations per optimisation")

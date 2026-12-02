@@ -1,0 +1,41 @@
+name: K05_arc_sweep_fast
+# Arcs: 0.50 m/s at turn radius 1, 0.5 m; 1.00 m/s at turn radius 2, 1 m; left and right, each driven out and retraced backward. Measures: yaw and speed gain vs curvature, the turning-centre (ICR) positions, sideways slip, left/right asymmetry.
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 37 steps, 25.5 s. Start pose {'x': 0.5, 'y': 0.34, 'yaw': 90}.
+steps:
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.5, regime: idle}
+  - {linear: 0.0, angular: -0.8, duration: 0.6, regime: marker, group: marker, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.5, angular: 0.5, duration: 0.8, regime: arc, group: arc0.50k+1.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.5, angular: -0.5, duration: 0.8, regime: arc, group: arc0.50k+1.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.5, angular: -0.5, duration: 0.8, regime: arc, group: arc0.50k-1.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.5, angular: 0.5, duration: 0.8, regime: arc, group: arc0.50k-1.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.5, angular: 1.0, duration: 0.8, regime: arc, group: arc0.50k+2.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.5, angular: -1.0, duration: 0.8, regime: arc, group: arc0.50k+2.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.5, angular: -1.0, duration: 0.8, regime: arc, group: arc0.50k-2.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.5, angular: 1.0, duration: 0.8, regime: arc, group: arc0.50k-2.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 1.0, angular: 0.5, duration: 0.35, regime: arc, group: arc1.00k+0.5, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -1.0, angular: -0.5, duration: 0.35, regime: arc, group: arc1.00k+0.5, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 1.0, angular: -0.5, duration: 0.35, regime: arc, group: arc1.00k-0.5, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -1.0, angular: 0.5, duration: 0.35, regime: arc, group: arc1.00k-0.5, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 1.0, angular: 1.0, duration: 0.35, regime: arc, group: arc1.00k+1.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -1.0, angular: -1.0, duration: 0.35, regime: arc, group: arc1.00k+1.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 1.0, angular: -1.0, duration: 0.35, regime: arc, group: arc1.00k-1.0, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -1.0, angular: 1.0, duration: 0.35, regime: arc, group: arc1.00k-1.0, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}

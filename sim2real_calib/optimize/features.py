@@ -28,6 +28,10 @@ Canonical features (SI units; None if the sequence lacks that maneuver):
               non-idle step; i = index in the sequence, so backward steps are < 0)  [m/s]
   w_k<i>      SIGNED yaw rate (net heading change / time) over the tail of step i   [rad/s]
               -> together the command->response map over the Nav2/teleop envelope
+  k_*         kinematic descriptors (optimize/kinematics.py): speed / yaw gains per command
+              level, asymmetries, delay / rise / stop, transition and ramp lag, pulse ratio,
+              and the skid-steer turning-centre (ICR) fit - the features the kinematic
+              calibration matches
 
 CLI:
   python3 features.py track.csv --sequence seq.yaml                 # print features
@@ -41,6 +45,8 @@ import math
 import sys
 
 import numpy as np
+
+import kinematics
 
 STOP_SPEED = 0.02  # m/s, "stopped" threshold for coast
 STOP_RATE = 0.10   # rad/s, "stopped turning" threshold for spin coast
@@ -229,8 +235,8 @@ def extract(t, x, y, yaw, steps, t_offset=0.0):
     dt_s = np.gradient(t)
     dt_s[dt_s == 0] = 1e-6
     v_signed = forward_step / dt_s
-    for index, (kind, lo, hi, _) in enumerate(segments):
-        if kind == "idle":
+    for index, (kind, lo, hi, step_entry) in enumerate(segments):
+        if kind == "idle" or step_entry.get("ramp"):     # ramp pieces: see k_ramplag instead
             continue
         m = tail(lo, hi)
         if m.sum() > 1:
@@ -246,6 +252,9 @@ def extract(t, x, y, yaw, steps, t_offset=0.0):
         if m.sum() > 2:
             seg_speeds, seg_yaw_rates = np.median(speed[m]), np.median(np.abs(yaw_rate[m]))
             feats["arc_radius"] = float(seg_speeds / seg_yaw_rates) if seg_yaw_rates > 1e-6 else float("inf")
+
+    # --- kinematic descriptors (k_*): gains, asymmetries, transients, turning-centre fit ---
+    feats.update(kinematics.descriptors(t, x, y, yaw, steps, t_offset))
     return feats
 
 

@@ -35,6 +35,7 @@ experiments/data/
 
 # sim2real_calib generated results - local catalog: sim2real_calib/RESULTS.md
 sim2real_calib/loop/runs/
+sim2real_calib/real_runs/
 sim2real_calib/demo/runs/
 sim2real_calib/navcmp/runs/
 sim2real_calib/optimize/runs/

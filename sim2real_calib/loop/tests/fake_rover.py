@@ -10,7 +10,9 @@ Publishes what the rover publishes:
   /odom_rf2o     lidar odometry (truth + small drift)
   /imu/data_raw  gyro z (truth + bias + noise)
   /scan          LD19-like 0.8 deg raycast of a furnished room, rear sector cropped
-  /voltage       11.4 V
+  /voltage       11.4 V resting, sagging with the commanded motion (spins sag most)
+  /odom/odom_raw left / right wheel odometer [m] (integrates the COMMANDED wheel speeds)
+  /imu/data_raw  also carries forward acceleration (dv/dt of the true motion)
   /fake/truth    ground truth in GRID metres (for the fake overhead camera)
 Run in an isolated ROS domain (the test sets ROS_DOMAIN_ID).
 """
@@ -26,7 +28,7 @@ from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from sensor_msgs.msg import Imu, LaserScan
-from std_msgs.msg import Float32
+from std_msgs.msg import Float32, Float32MultiArray
 
 # room in GRID metres: grid occupies (0..1, 0..1); walls ~1 m beyond; bed + dresser + bag
 SEGS = [((-1.0, -0.7), (2.1, -0.7)), ((2.1, -0.7), (2.1, 1.9)), ((2.1, 1.9), (-1.0, 1.9)),
@@ -60,6 +62,9 @@ class FakeRover(Node):
         self.p_scan = self.create_publisher(LaserScan, "/scan", 10)
         self.p_volt = self.create_publisher(Float32, "/voltage", 10)
         self.p_truth = self.create_publisher(Odometry, "/fake/truth", 10)
+        self.p_wheels = self.create_publisher(Float32MultiArray, "/odom/odom_raw", 10)
+        self.wheel_distance = [0.0, 0.0]                      # left, right odometers [m]
+        self.accel = 0.0
         self.dt = 0.02
         self.k = 0
         self.create_timer(self.dt, self.step)
@@ -75,7 +80,11 @@ class FakeRover(Node):
         else:
             tw = 0.8 * ang
         a = self.dt / 0.12
+        previous_v = self.v
         self.v += a * (tv - self.v)
+        self.accel = (self.v - previous_v) / self.dt
+        self.wheel_distance[0] += (lin - ang * 0.0873) * self.dt   # encoders follow the command
+        self.wheel_distance[1] += (lin + ang * 0.0873) * self.dt
         self.w += a * (tw - self.w)
         self.yaw = (self.yaw + self.w * self.dt + math.pi) % (2 * math.pi) - math.pi
         self.x += self.v * math.cos(self.yaw) * self.dt
@@ -99,11 +108,14 @@ class FakeRover(Node):
                 o.pose.pose.position.x, o.pose.pose.position.y = float(x), float(y)
                 o.pose.pose.orientation.z, o.pose.pose.orientation.w = quat(yaw)
                 pub.publish(o)
-            self.p_volt.publish(Float32(data=11.4))
+            self.p_volt.publish(Float32(data=11.4 - 0.25 * abs(ang) - 0.3 * abs(lin)))
+            self.p_wheels.publish(Float32MultiArray(data=[float(d) for d in self.wheel_distance]))
         if self.k % 3 == 0:                                   # ~17 Hz gyro
             m = Imu()
             m.header.stamp = now
             m.angular_velocity.z = self.w + 0.012 + self.rnd.gauss(0, 0.004)
+            m.linear_acceleration.x = self.accel + self.rnd.gauss(0, 0.02)
+            m.linear_acceleration.z = 9.81
             self.p_imu.publish(m)
         if self.k % 5 == 0:                                   # 10 Hz scan
             self.p_scan.publish(self.scan(now))

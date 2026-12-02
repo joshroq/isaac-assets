@@ -1,0 +1,112 @@
+{
+  "schema": "sim2real-real-dataset/1",
+  "surface": "concrete",
+  "tests": [
+    "T1_straight",
+    "T2_spin",
+    "T3_speed_sweep",
+    "T3b_top_speed",
+    "T4_arc",
+    "T5_stop",
+    "T6_spin_sweep",
+    "R1_straight_fb",
+    "R2_spin_rates",
+    "R3_arcs_slow",
+    "R4_arcs_fast",
+    "R5_nav_pattern"
+  ],
+  "sets": [
+    "fit",
+    "holdout"
+  ],
+  "repeats": 3,
+  "order": "round-robin",
+  "started": "2026-11-12T08:16:05",
+  "git": "4afbdea (+uncommitted changes)",
+  "source": "imported from v1 session loop/runs/concrete_20261111_140923",
+  "scoring": {
+    "T1_straight": [
+      "v_ss",
+      "dist",
+      "tau_v"
+    ],
+    "T2_spin": [
+      "omega_mean",
+      "dyaw",
+      "turn_walk"
+    ],
+    "T3_speed_sweep": [
+      "v_ss_s0",
+      "v_ss_s1",
+      "v_ss_s2",
+      "v_ss_s3"
+    ],
+    "T3b_top_speed": [
+      "v_ss_max"
+    ],
+    "T4_arc": [],
+    "T5_stop": [
+      "coast_time",
+      "coast_dist"
+    ],
+    "T6_spin_sweep": [
+      "omega_s0",
+      "omega_s1",
+      "omega_s2",
+      "omega_s3"
+    ],
+    "R1_straight_fb": [
+      "v_k*",
+      "w_k*"
+    ],
+    "R2_spin_rates": [
+      "w_k*"
+    ],
+    "R3_arcs_slow": [
+      "v_k*",
+      "w_k*"
+    ],
+    "R4_arcs_fast": [
+      "v_k*",
+      "w_k*"
+    ],
+    "R5_nav_pattern": [
+      "v_k*",
+      "w_k*"
+    ]
+  },
+  "trials": {
+    "fit": {
+      "T1_straight": 3,
+      "T2_spin": 3,
+      "T3_speed_sweep": 3,
+      "T3b_top_speed": 3,
+      "T4_arc": 3,
+      "T5_stop": 3,
+      "T6_spin_sweep": 3,
+      "R1_straight_fb": 3,
+      "R2_spin_rates": 3,
+      "R3_arcs_slow": 3,
+      "R4_arcs_fast": 3,
+      "R5_nav_pattern": 3
+    },
+    "holdout": {
+      "T1_straight": 3,
+      "T2_spin": 3,
+      "T3_speed_sweep": 3,
+      "T3b_top_speed": 3,
+      "T4_arc": 3,
+      "T5_stop": 3,
+      "T6_spin_sweep": 3,
+      "R1_straight_fb": 3,
+      "R2_spin_rates": 3,
+      "R3_arcs_slow": 3,
+      "R4_arcs_fast": 3,
+      "R5_nav_pattern": 3
+    }
+  },
+  "trials_recorded": 72,
+  "trials_planned": 72,
+  "status": "complete",
+  "updated": "2026-11-30T21:46:01"
+}

@@ -1,0 +1,180 @@
+{
+  "created": "2026-12-02T12:07:16",
+  "grid_calib": "/home/joshroq/projects/isaac-assets/sim2real_calib/calib/grid_calib.json",
+  "sticker_config": "/home/joshroq/projects/isaac-assets/sim2real_calib/calib/sticker_config.json",
+  "plane": "sticker",
+  "frames": 1,
+  "seconds": 0.0,
+  "camera_position_m": [
+    0.46894002206479274,
+    -0.01774080216321472,
+    1.5211762033331389
+  ],
+  "hsv_ranges": {
+    "green": [
+      {
+        "lower": [
+          55,
+          131,
+          60
+        ],
+        "upper": [
+          71,
+          255,
+          255
+        ]
+      }
+    ],
+    "orange_red": [
+      {
+        "lower": [
+          0,
+          129,
+          102
+        ],
+        "upper": [
+          12,
+          255,
+          255
+        ]
+      },
+      {
+        "lower": [
+          176,
+          129,
+          102
+        ],
+        "upper": [
+          179,
+          255,
+          255
+        ]
+      }
+    ],
+    "pink": [
+      {
+        "lower": [
+          164,
+          138,
+          74
+        ],
+        "upper": [
+          179,
+          255,
+          255
+        ]
+      },
+      {
+        "lower": [
+          0,
+          138,
+          74
+        ],
+        "upper": [
+          0,
+          255,
+          255
+        ]
+      }
+    ]
+  },
+  "stickers": {
+    "green": {
+      "detect": 1.0,
+      "mean": [
+        0.46751139489655685,
+        0.49623613421903173
+      ],
+      "std_mm": 0.0,
+      "ambiguous": 0.0
+    },
+    "orange_red": {
+      "detect": 1.0,
+      "mean": [
+        0.5668731642330698,
+        0.49955983296490053
+      ],
+      "std_mm": 0.0,
+      "ambiguous": 0.0
+    },
+    "pink": {
+      "detect": 1.0,
+      "mean": [
+        0.5206400033018392,
+        0.37054420851357744
+      ],
+      "std_mm": 0.0,
+      "ambiguous": 0.0
+    }
+  },
+  "triangle": {
+    "detect": 1.0,
+    "center": [
+      0.5189719910503527,
+      0.43376005441136467
+    ],
+    "center_std_mm": 0.0,
+    "yaw": 91.66522158019737,
+    "yaw_std": 0.0,
+    "edge_err_mm": [
+      -2.182656548086692,
+      -3.2768897126166374,
+      -2.686680426146837
+    ],
+    "fit_mm": 1.5973856003333322,
+    "implied_camera_z": 1.8724105579998858
+  },
+  "checks": [
+    {
+      "check": "green detected",
+      "value": "100%",
+      "passed": true
+    },
+    {
+      "check": "green jitter",
+      "value": "0.0 mm",
+      "passed": true
+    },
+    {
+      "check": "orange_red detected",
+      "value": "100%",
+      "passed": true
+    },
+    {
+      "check": "orange_red jitter",
+      "value": "0.0 mm",
+      "passed": true
+    },
+    {
+      "check": "pink detected",
+      "value": "100%",
+      "passed": true
+    },
+    {
+      "check": "pink jitter",
+      "value": "0.0 mm",
+      "passed": true
+    },
+    {
+      "check": "triangle found",
+      "value": "100%",
+      "passed": true
+    },
+    {
+      "check": "edge green-orange",
+      "value": "-2.2 mm",
+      "passed": true
+    },
+    {
+      "check": "edge green-pink",
+      "value": "-3.3 mm",
+      "passed": true
+    },
+    {
+      "check": "edge orange-pink",
+      "value": "-2.7 mm",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

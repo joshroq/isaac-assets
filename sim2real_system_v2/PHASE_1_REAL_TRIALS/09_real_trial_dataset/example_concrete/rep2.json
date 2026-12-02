@@ -1,0 +1,30 @@
+{
+  "test": "T4_arc",
+  "rep": 2,
+  "start": {
+    "station": "T4_arc",
+    "taught": false,
+    "method": "camera",
+    "fine_moves": 0,
+    "stationary": true,
+    "camera_pose": [
+      0.22820224952998197,
+      0.14455237875782379,
+      0.054130826863326535
+    ],
+    "camera_err_m": 0.02246816643056083,
+    "camera_err_deg": 3.101467920821988,
+    "time_s": 43.806979179382324,
+    "accepted": true
+  },
+  "onset_offset_s": 0.664,
+  "alignment": "onset",
+  "onset_estimate_s": 0.664,
+  "n_camera": 272,
+  "n_partial_total": 799,
+  "battery_v": 11.0,
+  "obstacle_stops": [],
+  "set": "fit",
+  "rig": "rig",
+  "imported_from": "loop/runs/concrete_20261111_140923/iter_01/real/T4_arc/rep2.json"
+}

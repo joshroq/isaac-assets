@@ -1,0 +1,42 @@
+{
+  "profile": {
+    "ok": true,
+    "at": "2026-12-02 11:56:37",
+    "info": "0 s"
+  },
+  "preflight": {
+    "ok": true,
+    "at": "2026-12-02 12:03:50",
+    "info": "64 s"
+  },
+  "grid": {
+    "ok": true,
+    "at": "2026-12-02 12:05:40",
+    "info": "110 s"
+  },
+  "stickers": {
+    "ok": true,
+    "at": "2026-12-02 12:07:16",
+    "info": "96 s"
+  },
+  "rig": {
+    "ok": true,
+    "at": "2026-12-02 12:10:45",
+    "info": "209 s"
+  },
+  "workspace": {
+    "ok": true,
+    "at": "2026-12-02 12:10:52",
+    "info": "7 s"
+  },
+  "stations": {
+    "ok": true,
+    "at": "2026-12-02 12:25:59",
+    "info": "231 s"
+  },
+  "record": {
+    "ok": false,
+    "at": "2026-12-02 12:48:59",
+    "info": "recording stopped early (battery? link?) - charge / fix, then re-run `record`: it resumes the same dataset and records only the missing trials"
+  }
+}

@@ -1,0 +1,56 @@
+name: K01_translation_sweep
+# Pure translation, forward and back, 0.10-1.00 m/s (keyboard_ctrl limit). Measures: speed gain and saturation (achieved vs commanded), forward/back asymmetry, straight-line heading drift, rise from rest and stopping at every speed.
+# Kinematic battery (parallel/kinematic_battery.py - edit there, not here). 41 steps, 38.2 s. Start pose {'x': 0.5, 'y': 0.32, 'yaw': 90}.
+steps:
+  - {linear: 0.0, angular: 0.0, duration: 1.0, regime: idle}
+  - {linear: 0.0, angular: 0.8, duration: 0.6, regime: marker, group: marker, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.5, regime: idle}
+  - {linear: 0.0, angular: -0.8, duration: 0.6, regime: marker, group: marker, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.1, angular: 0.0, duration: 2.5, regime: translation, group: tr0.10, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.1, angular: -0.0, duration: 2.5, regime: translation, group: tr0.10, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.2, angular: 0.0, duration: 2.0, regime: translation, group: tr0.20, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.2, angular: -0.0, duration: 2.0, regime: translation, group: tr0.20, direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.26, angular: 0.0, duration: 1.538, regime: translation, group: tr0.26,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.26, angular: -0.0, duration: 1.538, regime: translation, group: tr0.26,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.35, angular: 0.0, duration: 1.143, regime: translation, group: tr0.35,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.35, angular: -0.0, duration: 1.143, regime: translation, group: tr0.35,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.45, angular: 0.0, duration: 0.889, regime: translation, group: tr0.45,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.45, angular: -0.0, duration: 0.889, regime: translation, group: tr0.45,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.6, angular: 0.0, duration: 0.667, regime: translation, group: tr0.60, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.6, angular: -0.0, duration: 0.667, regime: translation, group: tr0.60,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.7, angular: 0.0, duration: 0.571, regime: translation, group: tr0.70, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.7, angular: -0.0, duration: 0.571, regime: translation, group: tr0.70,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 0.85, angular: 0.0, duration: 0.471, regime: translation, group: tr0.85,
+  direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -0.85, angular: -0.0, duration: 0.471, regime: translation, group: tr0.85,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: 1.0, angular: 0.0, duration: 0.347, regime: translation, group: tr1.00, direction: 1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
+  - {linear: -1.0, angular: -0.0, duration: 0.347, regime: translation, group: tr1.00,
+  direction: -1}
+  - {linear: 0.0, angular: 0.0, duration: 0.8, regime: idle}
